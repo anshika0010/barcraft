@@ -1,4 +1,5 @@
 import { slugify } from "@/lib/slugify";
+import { resolvePrice } from "@/lib/pricing";
 
 const PRODUCTS_API = "https://admin.barcraftmixer.com/barcraft/api/product/?limit=100";
 
@@ -73,6 +74,7 @@ function toRecipe(recipe) {
 // Maps an API product to the shape the mixer page components expect
 function normalizeProduct(product) {
   const name = text(product.name);
+  const slug = toMixerSlug(product.name);
   const drink = toDrinkName(name);
   const accent = findColor(product.colors, "head") || "#FFD400";
   const variants = (product.variants || []).filter((variant) => variant.name);
@@ -93,7 +95,7 @@ function normalizeProduct(product) {
   const seo = product.seo || {};
 
   return {
-    slug: toMixerSlug(product.name),
+    slug,
     seo: {
       title: text(seo.metaTitle) || undefined,
       description: text(seo.metaDescription) || undefined,
@@ -131,10 +133,17 @@ function normalizeProduct(product) {
       bottleImage: product.bottleImage,
       accent,
       accent2: darken(accent),
-      sizes: variants.map((variant, index) => ({
-        size: toSize(variant.name),
-        selected: index === 0,
-      })),
+      sizes: variants.map((variant, index) => {
+        const size = toSize(variant.name);
+        return {
+          size,
+          selected: index === 0,
+          image: variant.image || product.featureImage,
+          banner: variant.banners,
+          label: variant.label,
+          ...resolvePrice({ slug, size, variant }),
+        };
+      }),
     },
     how_to_use: steps.length
       ? {
@@ -204,6 +213,7 @@ export const toProductCard = ({ slug, product }) => ({
   image: product.cardImage,
   image60: product.cardImage60,
   hoverImage: product.glassImage,
+  sizes: product.sizes,
 });
 
 export async function getProductCards() {

@@ -3,14 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUp } from "lucide-react";
+import { NAV_ITEMS, POLICY_LINKS } from "@/lib/navigation";
 
-const FOOTER_LINKS = [
-  { label: "Privacy Policy", href: "/privacy-policy" },
-  { label: "Cookie Policy", href: "/cookie-policy" },
-  { label: "Terms of Service", href: "/terms-of-service" },
-  // { label: "FAQs", href: "#" },
-  // { label: "Contact us", href: "#" },
-];
+const CONTACT_EMAIL = "barcraft_social@tcc-international.com";
+
+// Shared by every footer column heading so they always match
+const COLUMN_HEADING = "font-movault text-[45px] uppercase leading-none text-brand-yellow";
+
 
 const SOCIAL_LINKS = [
   {
@@ -47,36 +46,66 @@ export default function Footer() {
       "
     >
       {/* =====================================================
-          TOP FOOTER AREA
+          TOP FOOTER AREA: about | pages | policies (+ back to top)
       ====================================================== */}
       <div
         className="
           relative z-20
-          flex flex-col gap-8
-          px-4 pt-10
-          sm:px-6
-          md:flex-row md:items-start md:justify-between md:gap-10
-          lg:px-[30px] lg:pt-[48px]
+          grid grid-cols-2 gap-x-6 gap-y-10
+          px-4 pt-12
+          sm:grid-cols-2 sm:px-6
+          lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:gap-10 xl:gap-14 lg:px-[30px] lg:pt-[64px]
         "
       >
-        {/* FOOTER LINKS */}
-        {FOOTER_LINKS.length > 0 && (
-          <nav className="flex flex-col gap-[9px]">
-            {FOOTER_LINKS.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                className="
-                  font-sf-pro text-[13px] leading-[17px] font-normal
-                  text-white/50 transition-colors duration-200
-                  hover:text-white
-                "
-              >
-                {link.label}
-              </Link>
+        {/* ABOUT BARCRAFT */}
+        <div className="col-span-2 lg:col-span-1">
+          <Link href="/" aria-label="BarCraft home" className="inline-block">
+            <Image
+              src="/nav/nav-logo.png"
+              alt="BarCraft"
+              width={100}
+              height={100}
+              className="h-auto w-[210px] object-contain"
+            />
+          </Link>
+          <p className="mt-5 max-w-[420px] font-sf-pro text-[14px] leading-[1.6] text-white/60">
+            BarCraft crafts bartender-inspired cocktail and mocktail mixers for
+            the home bar. Pour 25ml over ice, add your favourite spirit for a
+            classic cocktail or top it with soda for a zero-proof serve. Bar-quality
+            drinks in seconds, no bartender needed.
+          </p>
+          <a
+            href={`mailto:${CONTACT_EMAIL}`}
+            className="mt-4 inline-block font-sf-pro text-[13px] text-white/60 underline-offset-4 transition-colors hover:text-brand-yellow hover:underline"
+          >
+            {CONTACT_EMAIL}
+          </a>
+        </div>
+
+        <FooterColumn title="Explore" links={NAV_ITEMS} />
+        <FooterColumn title="Policies" links={POLICY_LINKS} />
+
+        {/* SOCIAL MEDIA */}
+        <nav aria-label="Follow us">
+          <h2 className={COLUMN_HEADING}>Follow Us</h2>
+          <ul className="mt-5 flex flex-col gap-[11px]">
+            {SOCIAL_LINKS.map(({ label, href, Icon }) => (
+              <li key={label}>
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex items-center gap-3 font-sf-pro text-[14px] leading-[18px] text-white/60 transition-colors duration-200 hover:text-white"
+                >
+                  <span className="flex h-[22px] w-[22px] items-center justify-center text-white/55 transition-colors group-hover:text-brand-yellow">
+                    <Icon />
+                  </span>
+                  {label}
+                </a>
+              </li>
             ))}
-          </nav>
-        )}
+          </ul>
+        </nav>
 
         {/* BACK TO TOP */}
         <button
@@ -85,10 +114,10 @@ export default function Footer() {
           aria-label="Back to top"
           className="
             group flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center
-            self-end rounded-full border border-white/35
+            justify-self-end rounded-full border border-white/35
             text-white/55 transition-colors duration-200
             hover:border-white hover:text-white
-            md:self-start
+            col-span-2 lg:col-span-1 lg:self-start
           "
         >
           <ArrowUp
@@ -105,15 +134,15 @@ export default function Footer() {
       <div className="relative z-20 mx-[5px] mt-10 h-px bg-white/35 md:mt-[60px]" />
 
       {/* =====================================================
-          COPYRIGHT / SOCIALS
+          COPYRIGHT
       ====================================================== */}
       <div
         className="
           relative z-20
-          flex flex-col-reverse items-start gap-5
+          flex items-center
           px-4 py-6
           sm:px-6
-          md:min-h-[80px] md:flex-row md:items-center md:justify-between md:py-0
+          md:min-h-[80px] md:py-0
           lg:px-[30px]
         "
       >
@@ -124,47 +153,16 @@ export default function Footer() {
             sm:text-[12px]
           "
         >
-          © 2026| All rights reserved
+          © 2026 BarCraft. All rights reserved.
         </p>
 
-        {/* SOCIAL ICONS */}
-        <div className="flex items-center gap-6 sm:gap-8 md:mr-[23px]">
-          {SOCIAL_LINKS.map(({ label, href, Icon }) => (
-            <a
-              key={label}
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={label}
-              className="text-white/55 transition-colors duration-200 hover:text-white"
-            >
-              <Icon />
-            </a>
-          ))}
-        </div>
-      </div>
-
-      {/* =====================================================
-          TAGLINE
-      ====================================================== */}
-      <div className="relative z-20 px-4 sm:px-6 lg:px-[30px] md:pt-[5px]">
-        <p
-          className="
-            max-w-[220px] font-sf-pro text-[10px] font-normal
-            leading-[13px] text-white/40
-          "
-        >
-          High quality cocktails mixers, because
-          <br />
-          you deserve.
-        </p>
       </div>
 
    
       <div
         className="
           pointer-events-none
-          relative z-10 mt-13
+          relative z-10 mt-1
           aspect-[7658/1740]
           w-full
         "
@@ -182,6 +180,26 @@ export default function Footer() {
 }
 
 
+
+function FooterColumn({ title, links }) {
+  return (
+    <nav aria-label={title}>
+      <h2 className={COLUMN_HEADING}>{title}</h2>
+      <ul className="mt-5 flex flex-col gap-[11px]">
+        {links.map((link) => (
+          <li key={link.href}>
+            <Link
+              href={link.href}
+              className="font-sf-pro text-[14px] leading-[18px] text-white/60 transition-colors duration-200 hover:text-white"
+            >
+              {link.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
 
 function PinterestIcon() {
   return (

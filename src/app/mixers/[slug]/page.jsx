@@ -73,6 +73,16 @@ export default async function MixerPage({ params }) {
   const name = mixer.product?.name?.trim();
   const url = absoluteUrl(`/mixers/${slug}`);
   const faqItems = getFaqItems(mixer);
+  const apiOffers = (mixer.product?.sizes || [])
+    .filter((option) => option.fromApi && option.price)
+    .map((option) => ({
+      "@type": "Offer",
+      name: `${name} ${option.size}`,
+      price: option.price,
+      priceCurrency: "INR",
+      availability: "https://schema.org/InStock",
+      url,
+    }));
 
   const schema = {
     "@context": "https://schema.org",
@@ -85,6 +95,8 @@ export default async function MixerPage({ params }) {
         url,
         category: "Cocktail Mixer",
         brand: { "@type": "Brand", name: "BarCraft" },
+        // Only real prices from the API; placeholder fallbacks stay out of search results
+        ...(apiOffers.length && { offers: apiOffers }),
       },
       {
         "@type": "BreadcrumbList",
@@ -115,7 +127,7 @@ export default async function MixerPage({ params }) {
       <Navbar />
 
       <main>
-        <ProductHero data={mixer} />
+        <ProductHero key={mixer.slug} data={mixer} />
         <HowToMake data={mixer}/>
         <MixerRecipes data={mixer} />
         <IngredientsNutrition data={mixer}/>

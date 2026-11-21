@@ -5,35 +5,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import MixerSearch from "@/components/MixerSearch";
+import { NAV_ITEMS } from "@/lib/navigation";
+import { useShop } from "@/components/shop/ShopProvider";
+import { BagIcon, CountBadge, HeartIcon } from "@/components/shop/ui";
 
-const navItems = [
-  {
-    label: "Home",
-    href: "/",
-  },
-  {
-    label: "Mixers",
-    href: "/mixers",
-  },
-  {
-    label: "Recipes",
-    href: "/recipes",
-  },
-    {
-    label: "Booking",
-    href: "/booking",
-  },
-    {
-    label: "Blog",
-    href: "/blog",
-  },
- 
-];
+const navItems = NAV_ITEMS;
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const pathname = usePathname();
+  const { cartCount, wishlistCount, openCart } = useShop();
 
   return (
     <header className="fixed left-0 right-0 top-0 z-50">
@@ -148,6 +130,33 @@ export default function Navbar() {
                 </>
               )}
             </svg>
+          </button>
+
+          {/* Wishlist */}
+          <Link
+            href="/wishlist"
+            aria-label={`Wishlist${wishlistCount ? `, ${wishlistCount} items` : ""}`}
+            className={`relative ml-1 flex h-10 w-10 items-center justify-center transition hover:text-brand-yellow lg:ml-4 ${
+              pathname === "/wishlist" ? "text-brand-yellow" : "text-white"
+            }`}
+          >
+            <HeartIcon className="h-6 w-6" />
+            <CountBadge count={wishlistCount} />
+          </Link>
+
+          {/* Cart */}
+          <button
+            type="button"
+            onClick={() => {
+              openCart();
+              setMenuOpen(false);
+              setSearchOpen(false);
+            }}
+            aria-label={`Cart${cartCount ? `, ${cartCount} items` : ""}`}
+            className="relative flex h-10 w-10 items-center justify-center text-white transition hover:text-brand-yellow"
+          >
+            <BagIcon className="h-6 w-6" />
+            <CountBadge count={cartCount} />
           </button>
         </div>
       </nav>

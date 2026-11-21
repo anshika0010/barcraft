@@ -31,8 +31,9 @@ export default async function Home() {
     <main className="bg-black">
       <Navbar />
       <Hero />
-      <CraftedToElevate />
+     
       <MixersSection products={products} />
+       <CraftedToElevate />
       <HowToMix />
       <PouredAndPraised />
       <TwoServeBottle />

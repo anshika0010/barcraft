@@ -1,4 +1,5 @@
 import Script from "next/script";
+import ShopProvider from "@/components/shop/ShopProvider";
 import "./globals.css";
 import {
   SITE_URL,
@@ -98,9 +99,7 @@ export default function RootLayout({ children }) {
         </noscript>
         {/* End Google Tag Manager */}
 
-        
-
-        {children}
+        <ShopProvider>{children}</ShopProvider>
 
         {/* Google Tag Manager — loaded after hydration so it doesn't block rendering */}
         <Script id="gtm" strategy="afterInteractive">

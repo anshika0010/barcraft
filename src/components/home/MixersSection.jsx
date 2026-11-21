@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import { useState } from "react";
 import Link from 'next/link' ;
+import ProductCardActions from "@/components/shop/ProductCardActions";
 
 
 // `products` are the live mixers from the product API
@@ -63,7 +64,7 @@ function MixerCard({ flavor, index }) {
   return (
     <article className="min-w-0">
       <Link href={`${flavor.href}`}>
-      <div className="group relative aspect-[0.76] w-full overflow-hidden">
+      <div className="group relative aspect-square w-full overflow-hidden">
         <AnimatePresence mode="sync">
           {selectedImage ? (
             selectedHoverImage ? (
@@ -124,7 +125,7 @@ function MixerCard({ flavor, index }) {
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                   className="object-cover"
-                  style={{
+                  style={{ 
                     objectPosition: flavor.imagePosition ?? "center",
                   }}
                 />
@@ -149,31 +150,11 @@ function MixerCard({ flavor, index }) {
           {flavor.description}
         </p>
 
-        <div className="mt-[13px] flex gap-[7px]">
-          <button
-            type="button"
-            onClick={() => setSelectedSize("550ml")}
-            className={`h-[35px] w-[113px] cursor-pointer font-sf-pro text-[17px] font-semibold leading-none ${
-              selectedSize === "550ml"
-                ? "bg-brand-yellow text-black"
-                : "border border-brand-yellow bg-transparent text-brand-yellow"
-            }`}
-          >
-            550ml
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setSelectedSize("50ml")}
-            className={`h-[35px] w-[113px] cursor-pointer font-sf-pro text-[17px] font-semibold leading-none ${
-              selectedSize === "50ml"
-                ? "bg-brand-yellow text-black"
-                : "border border-brand-yellow bg-transparent text-brand-yellow"
-            }`}
-          >
-            50ml
-          </button>
-        </div>
+        <ProductCardActions
+          product={flavor}
+          selectedSize={selectedSize}
+          onSizeChange={setSelectedSize}
+        />
       </div>
     </article>
   );

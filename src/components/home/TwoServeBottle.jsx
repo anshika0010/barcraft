@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import Link from "next/link";
 
 import { motion } from "framer-motion";
@@ -20,13 +20,7 @@ export default function TwoServeBottle() {
       <div className="relative h-full w-full overflow-hidden">
       
         <div className="absolute inset-0 z-0">
-          <Image
-            src="/home/2-serve-bottle.jpg"
-            alt="BarCraft bar scene"
-            fill
-            sizes="100vw"
-            className="object-cover object-center"
-          />
+          <ServeBackground />
         </div>
 
         {/* =====================================================
@@ -216,5 +210,44 @@ function MarqueeText() {
         ))}
       </motion.div>
     </div>
+  );
+}
+
+/* ===========================================================
+   BACKGROUND
+   Tall photo on phones, wide photo from `md` up. <picture> makes the
+   browser download only the one for the current screen.
+=========================================================== */
+
+const BACKGROUND_ALT = "BarCraft bar scene";
+
+const { props: { srcSet: desktopBackground } } = getImageProps({
+  src: "/home/2-serve-bottle.jpg",
+  alt: BACKGROUND_ALT,
+  width: 6016,
+  height: 3728,
+  sizes: "100vw",
+});
+
+const { props: { srcSet: mobileBackground, ...backgroundProps } } = getImageProps({
+  src: "/home/2-serve-bottle-mobile.webp",
+  alt: BACKGROUND_ALT,
+  width: 1600,
+  height: 2800,
+  sizes: "100vw",
+});
+
+function ServeBackground() {
+  return (
+    <picture>
+      {/* Same breakpoint as Tailwind's `md` */}
+      <source media="(min-width: 768px)" srcSet={desktopBackground} sizes="100vw" />
+      <source srcSet={mobileBackground} sizes="100vw" />
+      <img
+        {...backgroundProps}
+        alt={BACKGROUND_ALT}
+        className="absolute inset-0 h-full w-full object-cover object-center"
+      />
+    </picture>
   );
 }

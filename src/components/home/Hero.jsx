@@ -1,39 +1,88 @@
-import Image from "next/image";
+import { getImageProps } from "next/image";
 
+// Desktop shows the wide banner with the text over it; phones and tablets get the
+// tall banner with the text below it, so it doesn't cover the bottle and glass.
+// <picture> makes the browser download only the banner for the current screen.
+function HeroBanner() {
+  const alt = "BarCraft Mojito Cocktail Mixer";
+  const common = {
+    alt,
+    sizes: "100vw",
+    // Not `preload`: that would fetch both banners. These load the visible one first.
+    loading: "eager",
+    fetchPriority: "high",
+  };
+
+  const {
+    props: { srcSet: desktop },
+  } = getImageProps({
+    ...common,
+    src: "/home/barcraft-img.webp",
+    width: 6332,
+    height: 3568,
+  });
+
+  const {
+    props: { srcSet: mobile, ...rest },
+  } = getImageProps({
+    ...common,
+    src: "/home/hero-banner-mobile.webp",
+    width: 1600,
+    height: 2800,
+  });
+
+  return (
+    <picture>
+      {/* Same breakpoint as Tailwind's `lg` */}
+      <source media="(min-width: 1024px)" srcSet={desktop} />
+      <source srcSet={mobile} />
+      <img
+        {...rest}
+        alt={alt}
+        className="
+          block
+          h-auto
+          w-full
+          lg:absolute
+          lg:inset-0
+          lg:h-full
+          lg:object-cover
+          lg:object-center
+        "
+      />
+    </picture>
+  );
+}
+
+// Phones/tablets: a one-column grid where the heading shares the banner's cell
+// (sitting on its bottom edge) and the paragraph gets the row below.
+// Desktop: the banner fills the section and both texts sit over it on the left.
 export default function Hero() {
   return (
-    <section className="relative min-h-[100svh] w-full overflow-hidden bg-black lg:aspect-[16/9] lg:min-h-0">
+    <section className="relative grid w-full grid-cols-1 overflow-hidden bg-black lg:block lg:aspect-[16/9]">
       {/* Background */}
-      <Image
-        src="/home/barcraft-img.webp"
-        alt="BarCraft Mojito Cocktail Mixer"
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover object-center"
-      />
+      <div className="relative col-start-1 row-start-1 lg:absolute lg:inset-0">
+        <HeroBanner />
 
-      {/* Readability fade for narrow screens, where text sits over the image */}
-      <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/30 to-transparent lg:hidden" />
+        {/* Readability fade behind the heading on smaller screens */}
+        <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black via-black/60 to-transparent lg:hidden" />
+      </div>
 
-      {/* Content */}
-      <div className="absolute inset-0 z-10">
-        <div
-          className="
-            absolute
-            left-4
-            right-4
-            top-1/2
-            -translate-y-1/2
-            sm:left-6
-            lg:left-[28px]
-            lg:right-auto
-            lg:w-[620px]
-          "
-        >
+      {/* Content: `contents` lets the heading and paragraph join the grid below lg */}
+      <div className="contents lg:absolute lg:left-[28px] lg:top-1/2 lg:z-10 lg:block lg:w-[620px] lg:-translate-y-1/2">
           {/* Heading */}
           <h1
             className="
+              relative
+              z-10
+              col-start-1
+              row-start-1
+              self-end
+              px-4
+              pb-6
+              sm:px-6
+              sm:pb-8
+              lg:p-0
               font-movault
               uppercase
               text-brand-yellow
@@ -59,16 +108,23 @@ export default function Hero() {
                 leading-[0.78]
               "
             >
-             Perfect Cocktail 
+             Perfect Cocktail
             </span>
           </h1>
 
           {/* Description */}
           <p
             className="
-                mt-6
+                col-start-1
+                row-start-2
                 max-w-[505px]
+                px-4
+                pb-10
+                pt-2
+                sm:px-6
+                sm:pb-12
                 lg:mt-[38px]
+                lg:p-0
                 font-sf-pro
                 text-[15px]
                 font-medium
@@ -79,9 +135,8 @@ export default function Hero() {
                 text-white
             "
             >
-           Great drinks don't need a bar. BarCraft cocktail mixers bring the taste of a classic mojito, cosmopolitan or moscow mule to your glass in a few easy steps. Add ice, pour your mixer, and finish with a garnish. Add your favourite spirit if you like, or keep it zero-proof.
+           Great drinks don&apos;t need a bar. BarCraft cocktail mixers bring the taste of a classic mojito, cosmopolitan or moscow mule to your glass in a few easy steps. Add ice, pour your mixer, and finish with a garnish. Add your favourite spirit if you like, or keep it zero-proof.
           </p>
-        </div>
       </div>
     </section>
   );

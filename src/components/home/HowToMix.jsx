@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { useState } from "react";
 
 const STEPS = [
@@ -55,13 +55,7 @@ export default function HowToMix() {
           FIXED BACKGROUND
       ====================================================== */}
       <div className="absolute inset-0">
-        <Image
-          src="/home/how-to-mix.webp"
-          alt="How to mix a BarCraft cocktail"
-          fill
-          sizes="100vw"
-          className="object-cover object-center"
-        />
+        <MixBackground />
       </div>
 
       {/* Dim the image on narrow screens, where the steps sit over it */}
@@ -327,5 +321,44 @@ export default function HowToMix() {
         </button>
       </div>
     </section>
+  );
+}
+
+/* ===========================================================
+   BACKGROUND
+   Tall photo on phones, wide photo from `md` up. <picture> makes the
+   browser download only the one for the current screen.
+=========================================================== */
+
+const BACKGROUND_ALT = "How to mix a BarCraft cocktail";
+
+const { props: { srcSet: desktopBackground } } = getImageProps({
+  src: "/home/how-to-mix.webp",
+  alt: BACKGROUND_ALT,
+  width: 6332,
+  height: 3940,
+  sizes: "100vw",
+});
+
+const { props: { srcSet: mobileBackground, ...backgroundProps } } = getImageProps({
+  src: "/home/how-to-mix-mobile.webp",
+  alt: BACKGROUND_ALT,
+  width: 1600,
+  height: 2800,
+  sizes: "100vw",
+});
+
+function MixBackground() {
+  return (
+    <picture>
+      {/* Same breakpoint as Tailwind's `md` */}
+      <source media="(min-width: 768px)" srcSet={desktopBackground} sizes="100vw" />
+      <source srcSet={mobileBackground} sizes="100vw" />
+      <img
+        {...backgroundProps}
+        alt={BACKGROUND_ALT}
+        className="absolute inset-0 h-full w-full object-cover object-center"
+      />
+    </picture>
   );
 }

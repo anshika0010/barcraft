@@ -1,9 +1,10 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/home/Footer";
 
-// Shared layout for legal pages (privacy, cookies): numbered sections with
-// optional intro paragraphs, a bullet list and closing paragraphs.
-export default function LegalPage({ title, lastUpdated, sections }) {
+// Shared layout for legal pages (privacy, cookies, shipping): an optional intro
+// under the title, then numbered sections with optional intro paragraphs, a
+// bullet list and closing paragraphs.
+export default function LegalPage({ title, intro, lastUpdated, sections }) {
   return (
     <>
       <Navbar />
@@ -28,6 +29,12 @@ export default function LegalPage({ title, lastUpdated, sections }) {
         >
           {title}
         </h1>
+
+        {intro && (
+          <p className="mx-auto mt-6 max-w-[680px] text-center font-sf-pro text-[16px] leading-[1.55] text-white/80 sm:text-[18px]">
+            {intro}
+          </p>
+        )}
 
         <p className="mt-5 text-center font-sf-pro text-[13px] text-white/50 sm:text-[14px]">
           Last updated: {lastUpdated}

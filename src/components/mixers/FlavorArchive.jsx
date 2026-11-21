@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
+import ProductCardActions from "@/components/shop/ProductCardActions";
 import { mergeCatalog } from "@/lib/catalog";
 const POUR_STEPS = [
   { title: "Choose your base", image: "/home/how-to-mix/steps/2.png" },
@@ -196,7 +197,7 @@ function FlavorCard({ flavor, index }) {
 
   return (
     <article className="min-w-0">
-      <div className="group relative aspect-[0.76] w-full overflow-hidden">
+      <div className="group relative aspect-square w-full overflow-hidden">
         <AnimatePresence mode="sync">
           {selectedImage ? (
             selectedHoverImage ? (
@@ -301,31 +302,11 @@ function FlavorCard({ flavor, index }) {
           {flavor.description}
         </p>
 
-        <div className="mt-[13px] flex gap-[7px]">
-          <button
-            type="button"
-            onClick={() => setSelectedSize("550ml")}
-            className={`h-[35px] w-[113px] cursor-pointer font-sf-pro text-[17px] font-semibold leading-none ${
-              selectedSize === "550ml"
-                ? "bg-brand-yellow text-black"
-                : "border border-brand-yellow bg-transparent text-brand-yellow"
-            }`}
-          >
-            550ml
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setSelectedSize("50ml")}
-            className={`h-[35px] w-[113px] cursor-pointer font-sf-pro text-[17px] font-semibold leading-none ${
-              selectedSize === "50ml"
-                ? "bg-brand-yellow text-black"
-                : "border border-brand-yellow bg-transparent text-brand-yellow"
-            }`}
-          >
-            50ml
-          </button>
-        </div>
+        <ProductCardActions
+          product={flavor}
+          selectedSize={selectedSize}
+          onSizeChange={setSelectedSize}
+        />
       </div>
     </article>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { useState } from "react";
 
 const REVIEWS = [
@@ -124,13 +124,7 @@ export default function PouredAndPraised() {
           {/* =================================================
               FIXED BACKGROUND
           ================================================== */}
-          <Image
-            src="/home/poured-praised/poured-praised.jpg"
-            alt="BarCraft cocktail being prepared"
-            fill
-            sizes="(max-width: 768px) calc(100vw - 32px), 1200px"
-            className="object-cover object-center"
-          />
+          <ReviewBackground />
 
           {/* Dark overlay */}
           <div className="absolute inset-0 bg-black/10" />
@@ -261,6 +255,45 @@ export default function PouredAndPraised() {
 
 
 
+
+/* ===========================================================
+   BACKGROUND
+   Tall photo on phones, wide photo from `md` up. <picture> makes the
+   browser download only the one for the current screen.
+=========================================================== */
+
+const BACKGROUND_ALT = "BarCraft cocktail being enjoyed";
+
+const { props: { srcSet: desktopBackground, sizes: desktopSizes } } = getImageProps({
+  src: "/home/poured-praised/poured-praised.jpg",
+  alt: BACKGROUND_ALT,
+  width: 1920,
+  height: 1080,
+  sizes: "(max-width: 1350px) calc(100vw - 100px), 1200px",
+});
+
+const { props: { srcSet: mobileBackground, ...backgroundProps } } = getImageProps({
+  src: "/home/barcraft-img-2-mobile.webp",
+  alt: BACKGROUND_ALT,
+  width: 1600,
+  height: 2800,
+  sizes: "calc(100vw - 32px)",
+});
+
+function ReviewBackground() {
+  return (
+    <picture>
+      {/* Same breakpoint as Tailwind's `md` */}
+      <source media="(min-width: 768px)" srcSet={desktopBackground} sizes={desktopSizes} />
+      <source srcSet={mobileBackground} sizes={backgroundProps.sizes} />
+      <img
+        {...backgroundProps}
+        alt={BACKGROUND_ALT}
+        className="absolute inset-0 h-full w-full object-cover object-center"
+      />
+    </picture>
+  );
+}
 
 function ReviewPage({ review, className = "", onAnimationEnd }) {
   return (
