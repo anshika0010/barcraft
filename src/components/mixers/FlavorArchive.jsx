@@ -159,7 +159,7 @@ function CollectionSection({ collection, number }) {
       {/* Four-flavor collections use a 4-up row so no card is orphaned */}
       <div
         className={`
-          mt-10 grid grid-cols-1 gap-x-[6px] gap-y-10
+          mt-10 grid grid-cols-2 gap-x-[6px] gap-y-10
           sm:grid-cols-2
           lg:mt-[55px]
           ${collection.flavors.length % 4 === 0 ? "lg:grid-cols-4" : "lg:grid-cols-3"}
@@ -275,7 +275,7 @@ function FlavorCard({ flavor, index }) {
         {isAvailable ? (
           <Link
             href={`/mixers/${flavor.slug}`}
-            className="pointer-events-auto border border-brand-yellow bg-brand-yellow px-6 py-2 font-sf-pro text-[15px] font-semibold uppercase tracking-wider text-black transition hover:bg-transparent hover:text-brand-yellow"
+            className="pointer-events-auto mx-3 border border-brand-yellow bg-brand-yellow px-3 py-2 text-center font-sf-pro text-[12px] font-semibold uppercase tracking-wider sm:px-6 sm:text-[15px] text-black transition hover:bg-transparent hover:text-brand-yellow"
           >
             Explore Our {flavor.name} Mixer
           </Link>
@@ -294,11 +294,11 @@ function FlavorCard({ flavor, index }) {
       </div>
 
       <div className="mt-4 lg:mt-7">
-        <h3 className="font-sf-pro text-[16px] font-semibold leading-[17px] text-white">
+        <h3 className="font-sf-pro text-[14px] font-semibold leading-[17px] text-white sm:text-[16px]">
           BarCraft {flavor.name} Mixer
         </h3>
 
-        <p className="mt-[6px] max-w-[430px] font-sf-pro text-[14px] font-normal leading-[18px] text-white/60">
+        <p className="mt-[6px] line-clamp-2 max-w-[430px] font-sf-pro text-[12px] font-normal leading-[16px] text-white/60 sm:line-clamp-none sm:text-[14px] sm:leading-[18px]">
           {flavor.description}
         </p>
 

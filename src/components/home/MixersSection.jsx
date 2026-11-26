@@ -9,7 +9,7 @@ import ProductCardActions from "@/components/shop/ProductCardActions";
 // `products` are the live mixers from the product API
 export default function MixersSection({ products = [] }) {
   return (
-    <section className="w-full bg-black px-4 py-[60px] sm:px-6 md:py-[80px] lg:px-[28px] lg:py-[100px]">
+    <section className="w-full bg-black px-4 py-[40px] sm:px-6 md:py-[80px] lg:px-[28px] lg:py-[100px]">
       {/* Section heading */}
 
       <h2
@@ -33,7 +33,7 @@ export default function MixersSection({ products = [] }) {
         className="
           mt-8
           grid
-          grid-cols-1
+          grid-cols-2
           gap-x-[6px]
           gap-y-10
           sm:grid-cols-2
@@ -141,12 +141,12 @@ function MixerCard({ flavor, index }) {
         </AnimatePresence>
       </div>
     </Link>
-      <div className="mt-4 lg:mt-7">
-        <h3 className="font-sf-pro text-[16px] font-semibold leading-[17px] text-white">
+      <div className="mt-3 sm:mt-4 lg:mt-7">
+        <h3 className="font-sf-pro text-[14px] font-semibold leading-[17px] text-white sm:text-[16px]">
           BarCraft {flavor.name} Mixer
         </h3>
 
-        <p className="mt-[6px] max-w-[430px] font-sf-pro text-[14px] font-normal leading-[18px] text-white/60">
+        <p className="mt-[6px] line-clamp-2 max-w-[430px] font-sf-pro text-[12px] font-normal leading-[16px] text-white/60 sm:line-clamp-none sm:text-[14px] sm:leading-[18px]">
           {flavor.description}
         </p>
 

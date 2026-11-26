@@ -4,8 +4,6 @@ import { resolvePrice } from "@/lib/pricing";
 const PRODUCTS_API = "https://admin.barcraftmixer.com/barcraft/api/product/?limit=100";
 
 // Same on every label, so it isn't stored per product in the admin
-const MANUFACTURER_NOTE =
-  "Marketed by: Nutri Next, Noida, Uttar Pradesh, India. Scan the QR code on the pack for manufacturer details.";
 const SERVE_ML = 25;
 
 const text = (value) => String(value ?? "").trim();
@@ -170,7 +168,6 @@ function normalizeProduct(product) {
           .map((size) => `Servings per ${size} bottle: ${Math.floor(parseInt(size, 10) / SERVE_ML)}.`),
       ].join(" "),
       ingredients: text(product.intgredient),
-      manufacturer_note: MANUFACTURER_NOTE,
     },
     faq: (product.faq || []).map((item) => ({
       question: text(item.question),

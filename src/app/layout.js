@@ -111,6 +111,7 @@ export default function RootLayout({ children }) {
             })(window,document,'script','dataLayer','GTM-NMNT9GW6');
           `}
         </Script>
+        
       </body>
     </html>
   );

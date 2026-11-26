@@ -572,7 +572,7 @@ useEffect(() => {
                         max-[900px]:grid-cols-2
                         max-[900px]:gap-[15px]
 
-                        max-[640px]:grid-cols-1
+                        max-[640px]:gap-[8px]
                         "
                     >
                         {slide.map((recipe) => (
@@ -698,7 +698,7 @@ function ScrewdriverRecipeCard({ recipe }) {
         relative
         aspect-[0.9]
         overflow-hidden
-        rounded-[20px]
+        rounded-[20px] max-[640px]:rounded-[14px]
         bg-[#100B08]
         cursor-pointer
       "
@@ -715,7 +715,7 @@ function ScrewdriverRecipeCard({ recipe }) {
         alt={recipe.name}
         fill
         sizes="
-          (max-width: 640px) 100vw,
+          (max-width: 640px) 50vw,
           (max-width: 900px) 50vw,
           33vw
         "
@@ -761,6 +761,7 @@ function ScrewdriverRecipeCard({ recipe }) {
           bottom-0
           z-20
           h-[96px]
+          max-[640px]:h-[60px]
           overflow-hidden
           transition-opacity
           duration-[1100ms]
@@ -779,6 +780,7 @@ function ScrewdriverRecipeCard({ recipe }) {
             bottom-0
             left-0
             h-[125px]
+            max-[640px]:h-[78px]
             w-full
           "
           viewBox="0 0 1000 180"
@@ -813,7 +815,7 @@ function ScrewdriverRecipeCard({ recipe }) {
             tracking-wide
             max-[1100px]:text-[26px]
 
-            max-[640px]:text-[30px]
+            max-[640px]:bottom-[10px] max-[640px]:left-[12px] max-[640px]:text-[20px]
           "
         >
           {recipe.name}
@@ -855,6 +857,7 @@ function ScrewdriverRecipeCard({ recipe }) {
             left-0
             top-0
             h-[105px]
+            max-[640px]:h-[60px]
             w-full
           "
           viewBox="0 0 1000 180"
@@ -878,7 +881,7 @@ function ScrewdriverRecipeCard({ recipe }) {
 
         {/* Hover content */}
 
-        <div className="relative z-10 flex h-full flex-col overflow-y-auto px-[23px] pb-[20px] pt-[18px]">
+        <div className="relative z-10 flex h-full flex-col overflow-y-auto px-[23px] pb-[20px] pt-[18px] max-[640px]:px-[12px] max-[640px]:pb-[12px] max-[640px]:pt-[12px]">
 
           <h3
             className="
@@ -890,14 +893,14 @@ function ScrewdriverRecipeCard({ recipe }) {
               text-center
               max-[1100px]:text-[28px]
               tracking-wide
-              max-[640px]:text-[34px]
+              max-[640px]:text-[20px]
             "
           >
             {recipe.name}
           </h3>
 
 
-          <div className="mt-[58px]">
+          <div className="mt-[58px] max-[640px]:mt-[30px]">
 
             <h4
               className="
@@ -907,7 +910,7 @@ function ScrewdriverRecipeCard({ recipe }) {
                 leading-none
                 text-white
                 tracking-wider
-                max-[1100px]:text-[31px]
+                max-[1100px]:text-[31px] max-[640px]:text-[20px]
               "
             >
               INGREDIENTS
@@ -916,7 +919,7 @@ function ScrewdriverRecipeCard({ recipe }) {
         
 
 
-            <ul className="mt-[19px] space-y-[13px]">
+            <ul className="mt-[19px] space-y-[13px] max-[640px]:mt-[8px] max-[640px]:space-y-[5px]">
               {recipe.ingredients.map((ingredient) => (
                 <li
                   key={ingredient}
@@ -926,6 +929,7 @@ function ScrewdriverRecipeCard({ recipe }) {
                     gap-[10px]
                     font-sf-pro
                     text-[16px]
+                    max-[640px]:text-[12px]
                     leading-[1.15]
                     text-white
                   "
@@ -954,7 +958,7 @@ function ScrewdriverRecipeCard({ recipe }) {
                   leading-none
                   text-white
                   tracking-wider
-                  max-[1100px]:text-[31px]
+                  max-[1100px]:text-[31px] max-[640px]:text-[20px]
                 "
               >
                 DIRECTIONS
@@ -964,9 +968,10 @@ function ScrewdriverRecipeCard({ recipe }) {
                 className="
                   mt-[12px]
                   space-y-[7px]
-                  pl-[18px]
+                  pl-[18px] max-[640px]:pl-[14px]
                   font-sf-pro
                   text-[15px]
+                  max-[640px]:text-[12px]
                   leading-[1.18]
                   text-white
 
@@ -1124,7 +1129,7 @@ function MojitoRecipeCard({ recipe }) {
         relative
         aspect-[0.9]
         overflow-hidden
-        rounded-[20px]
+        rounded-[20px] max-[640px]:rounded-[14px]
         bg-[#0A1108]
         cursor-pointer
       "
@@ -1141,7 +1146,7 @@ function MojitoRecipeCard({ recipe }) {
         alt={recipe.name}
         fill
         sizes="
-          (max-width: 640px) 100vw,
+          (max-width: 640px) 50vw,
           (max-width: 900px) 50vw,
           33vw
         "
@@ -1188,6 +1193,7 @@ function MojitoRecipeCard({ recipe }) {
           bottom-0
           z-20
           h-[96px]
+          max-[640px]:h-[60px]
           overflow-hidden
           transition-opacity
           duration-[1100ms]
@@ -1206,6 +1212,7 @@ function MojitoRecipeCard({ recipe }) {
             bottom-0
             left-0
             h-[125px]
+            max-[640px]:h-[78px]
             w-full
           "
           viewBox="0 0 1000 180"
@@ -1241,7 +1248,7 @@ function MojitoRecipeCard({ recipe }) {
             tracking-wide
             max-[1100px]:text-[26px]
 
-            max-[640px]:text-[30px]
+            max-[640px]:bottom-[10px] max-[640px]:left-[12px] max-[640px]:text-[20px]
           "
         >
           {recipe.name}
@@ -1285,6 +1292,7 @@ function MojitoRecipeCard({ recipe }) {
             left-0
             top-0
             h-[105px]
+            max-[640px]:h-[60px]
             w-full
           "
           viewBox="0 0 1000 180"
@@ -1323,6 +1331,7 @@ function MojitoRecipeCard({ recipe }) {
             pt-[18px]
 
             max-[1100px]:px-[20px]
+            max-[640px]:px-[12px] max-[640px]:pb-[12px] max-[640px]:pt-[12px]
           "
         >
 
@@ -1339,7 +1348,7 @@ function MojitoRecipeCard({ recipe }) {
               uppercase
               max-[1100px]:text-[28px]
               text-center
-              max-[640px]:text-[34px]
+              max-[640px]:text-[20px]
             "
           >
             {recipe.name}
@@ -1350,7 +1359,7 @@ function MojitoRecipeCard({ recipe }) {
               INGREDIENTS
           ================================================== */}
 
-          <div className="mt-[52px]">
+          <div className="mt-[52px] max-[640px]:mt-[30px]">
 
             <h4
               className="
@@ -1360,13 +1369,13 @@ function MojitoRecipeCard({ recipe }) {
                 leading-none
                 text-white
 
-                max-[1100px]:text-[30px]
+                max-[1100px]:text-[30px] max-[640px]:text-[20px]
               "
             >
               INGREDIENTS
             </h4>
 
-            <ul className="mt-[14px] space-y-[10px]">
+            <ul className="mt-[14px] space-y-[10px] max-[640px]:mt-[8px] max-[640px]:space-y-[5px]">
               {recipe.ingredients.map((ingredient) => (
                 <li
                   key={ingredient}
@@ -1376,10 +1385,11 @@ function MojitoRecipeCard({ recipe }) {
                     gap-[9px]
                     font-sf-pro
                     text-[16px]
+                    max-[640px]:text-[12px]
                     leading-[1.15]
                     text-white
 
-                    max-[1100px]:text-[15px]
+                    max-[1100px]:text-[15px] max-[640px]:text-[12px]
                   "
                 >
                   <span className="mt-[6px] h-[4px] w-[4px] shrink-0 rounded-full bg-white" />
@@ -1409,7 +1419,7 @@ function MojitoRecipeCard({ recipe }) {
                 leading-none
                 text-white
 
-                max-[1100px]:text-[30px]
+                max-[1100px]:text-[30px] max-[640px]:text-[20px]
               "
             >
               DIRECTIONS
@@ -1419,9 +1429,10 @@ function MojitoRecipeCard({ recipe }) {
               className="
                 mt-[12px]
                 space-y-[7px]
-                pl-[18px]
+                pl-[18px] max-[640px]:pl-[14px]
                 font-sf-pro
                 text-[15px]
+                  max-[640px]:text-[12px]
                 leading-[1.18]
                 text-white
 

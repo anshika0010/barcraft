@@ -65,21 +65,16 @@ export default function Footer() {
               alt="BarCraft"
               width={100}
               height={100}
-              className="h-auto w-[210px] object-contain"
+              className="h-auto w-[150px] md:w-[210px] object-contain"
             />
           </Link>
-          <p className="mt-5 max-w-[420px] font-sf-pro text-[14px] leading-[1.6] text-white/60">
+          <p className="mt-2 max-w-[420px] font-sf-pro text-[14px] leading-[1.6] text-white/60">
             BarCraft crafts bartender-inspired cocktail and mocktail mixers for
             the home bar. Pour 25ml over ice, add your favourite spirit for a
             classic cocktail or top it with soda for a zero-proof serve. Bar-quality
             drinks in seconds, no bartender needed.
           </p>
-          <a
-            href={`mailto:${CONTACT_EMAIL}`}
-            className="mt-4 inline-block font-sf-pro text-[13px] text-white/60 underline-offset-4 transition-colors hover:text-brand-yellow hover:underline"
-          >
-            {CONTACT_EMAIL}
-          </a>
+      
         </div>
 
         <FooterColumn title="Explore" links={NAV_ITEMS} />
@@ -88,7 +83,7 @@ export default function Footer() {
         {/* SOCIAL MEDIA */}
         <nav aria-label="Follow us">
           <h2 className={COLUMN_HEADING}>Follow Us</h2>
-          <ul className="mt-5 flex flex-col gap-[11px]">
+          <ul className="mt-3 flex flex-col gap-[8px]">
             {SOCIAL_LINKS.map(({ label, href, Icon }) => (
               <li key={label}>
                 <a
@@ -107,7 +102,7 @@ export default function Footer() {
           </ul>
         </nav>
 
-        {/* BACK TO TOP */}
+      
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
@@ -117,7 +112,7 @@ export default function Footer() {
             justify-self-end rounded-full border border-white/35
             text-white/55 transition-colors duration-200
             hover:border-white hover:text-white
-            col-span-2 lg:col-span-1 lg:self-start
+            self-end lg:self-start
           "
         >
           <ArrowUp
@@ -125,13 +120,13 @@ export default function Footer() {
             strokeWidth={1.8}
             className="transition-transform duration-200 group-hover:-translate-y-0.5"
           />
-        </button>
+        </button> 
       </div>
 
       {/* =====================================================
           DIVIDER
       ====================================================== */}
-      <div className="relative z-20 mx-[5px] mt-10 h-px bg-white/35 md:mt-[60px]" />
+      <div className="relative z-20 mx-[5px] mt-5 h-px bg-white/35 md:mt-[60px]" />
 
       {/* =====================================================
           COPYRIGHT
@@ -140,7 +135,7 @@ export default function Footer() {
         className="
           relative z-20
           flex items-center
-          px-4 py-6
+          px-4 py-2
           sm:px-6
           md:min-h-[80px] md:py-0
           lg:px-[30px]
@@ -185,7 +180,7 @@ function FooterColumn({ title, links }) {
   return (
     <nav aria-label={title}>
       <h2 className={COLUMN_HEADING}>{title}</h2>
-      <ul className="mt-5 flex flex-col gap-[11px]">
+      <ul className="mt-3 flex flex-col gap-[8px]">
         {links.map((link) => (
           <li key={link.href}>
             <Link

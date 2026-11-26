@@ -34,7 +34,7 @@ export default function WishlistView() {
             {wishlist.length} {wishlist.length === 1 ? "mixer" : "mixers"} saved
           </p>
 
-          <ul className="mt-8 grid grid-cols-1 gap-x-[6px] gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-8 grid grid-cols-2 gap-x-[6px] gap-y-10 lg:grid-cols-4">
             {wishlist.map((item) => (
               <li key={item.slug} className="min-w-0 font-sf-pro">
                 <Link
@@ -54,7 +54,7 @@ export default function WishlistView() {
 
                 <Link
                   href={`/mixers/${item.slug}`}
-                  className="mt-4 block text-[16px] font-semibold hover:text-brand-yellow"
+                  className="mt-3 block text-[14px] font-semibold hover:text-brand-yellow sm:mt-4 sm:text-[16px]"
                 >
                   {item.name}
                 </Link>
@@ -69,7 +69,7 @@ export default function WishlistView() {
                       addToCart(item);
                       toggleWishlist(item);
                     }}
-                    className="h-[42px] flex-1 cursor-pointer border border-white bg-white text-[14px] font-bold uppercase tracking-wider text-black transition hover:bg-transparent hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                    className="h-[38px] min-w-0 flex-1 cursor-pointer border border-white bg-white text-[12px] font-bold uppercase tracking-normal text-black sm:h-[42px] sm:text-[14px] sm:tracking-wider transition hover:bg-transparent hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     Move to cart
                   </button>
@@ -77,7 +77,7 @@ export default function WishlistView() {
                     type="button"
                     onClick={() => toggleWishlist(item)}
                     aria-label={`Remove ${item.name} from wishlist`}
-                    className="flex h-[42px] w-[42px] shrink-0 cursor-pointer items-center justify-center border border-brand-yellow text-brand-yellow transition hover:bg-brand-yellow hover:text-black"
+                    className="flex h-[38px] w-[38px] shrink-0 cursor-pointer items-center justify-center border border-brand-yellow sm:h-[42px] sm:w-[42px] text-brand-yellow transition hover:bg-brand-yellow hover:text-black"
                   >
                     <HeartIcon filled />
                   </button>

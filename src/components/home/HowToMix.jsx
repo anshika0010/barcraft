@@ -109,7 +109,7 @@ export default function HowToMix() {
           top-[calc(50%+40px)]
           z-30
           flex
-          w-[min(340px,calc(100%-32px))]
+          w-[min(400px,calc(100%-16px))]
           -translate-x-1/2
           -translate-y-1/2
           flex-col
@@ -119,51 +119,13 @@ export default function HowToMix() {
 
           md:left-[4%]
           md:top-1/2
-          md:w-[310px]
+          md:w-[380px]
           md:translate-x-0
 
           xl:left-[5.5%]
-          xl:w-[340px]
+          xl:w-[410px]
         "
       >
-        {/* =================================================
-            UP BUTTON
-        ================================================== */}
-        <button
-          type="button"
-          onClick={previousStep}
-          aria-label="Previous step"
-          className="
-            mb-[38px]
-            flex
-            h-[28px]
-            w-[28px]
-            shrink-0
-            items-center
-            justify-center
-            rounded-full
-            bg-brand-yellow
-            text-black
-            transition-transform
-            duration-200
-            hover:scale-110
-          "
-        >
-          <svg
-            viewBox="0 0 24 24"
-            className="h-[15px] w-[15px]"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="3"
-          >
-            <path
-              d="M6 14L12 8L18 14"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </button>
-
         {/* =================================================
             HORIZONTAL STEP STRIP
         ================================================== */}
@@ -205,23 +167,23 @@ export default function HowToMix() {
         </div>
 
         {/* =================================================
-            VERTICAL STEP CONTENT
+            STEP CONTENT with arrows either side
         ================================================== */}
-        <div className="relative h-[350px] w-full overflow-hidden md:h-[330px]">
+        <div className="flex w-full items-start gap-2">
+        <StepArrow direction="previous" onClick={previousStep} />
+
+        <div className="relative h-[350px] min-w-0 flex-1 overflow-hidden md:h-[330px]">
           <div
             className="
-              absolute
-              left-0
-              top-0
+              flex
               w-full
               transition-transform
               duration-500
               ease-[cubic-bezier(0.65,0,0.35,1)]
             "
             style={{
-              // Percent of the strip's own height, so each step can
-              // change height per breakpoint without breaking the slide.
-              transform: `translateY(-${(activeStep * 100) / STEPS.length}%)`,
+              // Each step is one full width of this box, so slide by whole widths
+              transform: `translateX(-${activeStep * 100}%)`,
             }}
           >
             {STEPS.map((step) => (
@@ -231,6 +193,7 @@ export default function HowToMix() {
                   flex
                   h-[350px]
                   w-full
+                  shrink-0
                   md:h-[330px]
                   flex-col
                   items-center
@@ -282,45 +245,45 @@ export default function HowToMix() {
           </div>
         </div>
 
-        {/* =================================================
-            DOWN BUTTON
-        ================================================== */}
-        <button
-          type="button"
-          onClick={nextStep}
-          aria-label="Next step"
-          className="
-            mt-[18px]
-            flex
-            h-[28px]
-            w-[28px]
-            shrink-0
-            items-center
-            justify-center
-            rounded-full
-            bg-brand-yellow
-            text-black
-            transition-transform
-            duration-200
-            hover:scale-110
-          "
-        >
-          <svg
-            viewBox="0 0 24 24"
-            className="h-[15px] w-[15px]"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="3"
-          >
-            <path
-              d="M6 10L12 16L18 10"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </button>
+        <StepArrow direction="next" onClick={nextStep} />
+        </div>
       </div>
     </section>
+  );
+}
+
+// Yellow round arrow beside the step, level with the step illustration
+function StepArrow({ direction, onClick }) {
+  const previous = direction === "previous";
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={previous ? "Previous step" : "Next step"}
+      className="
+        mt-[58px]
+        flex
+        h-[32px]
+        w-[32px]
+        shrink-0
+        items-center
+        justify-center
+        rounded-full
+        bg-brand-yellow
+        text-black
+        transition-transform
+        duration-200
+        hover:scale-110
+      "
+    >
+      <svg viewBox="0 0 24 24" className="h-[16px] w-[16px]" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
+        <path
+          d={previous ? "M14 6L8 12L14 18" : "M10 6L16 12L10 18"}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </button>
   );
 }
 

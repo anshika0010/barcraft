@@ -2,8 +2,8 @@
 // variant. Once the API has a price for a size, that price is used instead.
 // PLACEHOLDER VALUES: replace with the real prices before going live.
 export const FALLBACK_PRICES = {
-  "550ml": { price: 899, mrp: 149 },
-  "50ml": { price: 99, mrp: 119 },
+  "550ml": { price: 999, mrp: 999 },
+  "50ml": { price: 119, mrp: 199},
 };
 
 // Optional per-mixer overrides, e.g. { "spicy-mango": { "550ml": { price: 549, mrp: 649 } } }

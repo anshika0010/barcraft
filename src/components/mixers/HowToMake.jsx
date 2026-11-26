@@ -53,8 +53,7 @@ export default function HowToMake({ data }) {
             xl:text-[100px]
           "
         >
-          HOW TO MAKE A
-          <br />
+          HOW TO MAKE A          
           {drinkName}
         </h2>
 
