@@ -17,7 +17,7 @@ function HeroBanner() {
     props: { srcSet: desktop },
   } = getImageProps({
     ...common,
-    src: "/home/barcraft-img.webp",
+    src: "/home/barcraft-img.jpeg",
     width: 6332,
     height: 3568,
   });
@@ -26,7 +26,7 @@ function HeroBanner() {
     props: { srcSet: mobile, ...rest },
   } = getImageProps({
     ...common,
-    src: "/home/hero-banner-mobile.webp",
+    src: "/home/hero-banner-mobile.jpeg",
     width: 1600,
     height: 2800,
   });
@@ -71,7 +71,7 @@ export default function Hero() {
       {/* Content: `contents` lets the heading and paragraph join the grid below lg */}
       <div className="contents lg:absolute lg:left-[28px] lg:top-1/2 lg:z-10 lg:block lg:w-[620px] lg:-translate-y-1/2">
           {/* Heading */}
-          <h1
+          {/* <h1
             className="
               relative
               z-10
@@ -110,10 +110,10 @@ export default function Hero() {
             >
              Perfect Cocktail
             </span>
-          </h1>
+          </h1> */}
 
           {/* Description */}
-          <p
+          {/* <p
             className="
                 col-start-1
                 row-start-2
@@ -136,7 +136,7 @@ export default function Hero() {
             "
             >
            Great drinks don&apos;t need a bar. BarCraft cocktail mixers bring the taste of a classic mojito, cosmopolitan or moscow mule to your glass in a few easy steps. Add ice, pour your mixer, and finish with a garnish. Add your favourite spirit if you like, or keep it zero-proof.
-          </p>
+          </p> */}
       </div>
     </section>
   );
