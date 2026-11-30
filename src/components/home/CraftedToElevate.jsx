@@ -175,7 +175,7 @@ const paragraphOneEnter = clamp(mapRange(progress, 0.40, 0.65), 0, 1);
 
   return (
     <section ref={sectionRef} className="relative h-[300vh] w-full bg-black">
-      <div className="sticky top-0 h-[50%] w-full overflow-hidden">
+      <div className="sticky top-0 h-[25%] w-full overflow-hidden">
         {/* ==================================================
             HEADING — BACKGROUND COPY
             z-10: lowest of the stack, so the image (z-20) can

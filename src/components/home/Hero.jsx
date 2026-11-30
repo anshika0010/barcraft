@@ -65,7 +65,6 @@ export default function Hero() {
         <HeroBanner />
 
         {/* Readability fade behind the heading on smaller screens */}
-        <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black via-black/60 to-transparent lg:hidden" />
       </div>
 
       {/* Content: `contents` lets the heading and paragraph join the grid below lg */}

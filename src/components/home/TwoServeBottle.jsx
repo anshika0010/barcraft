@@ -125,6 +125,8 @@ export default function TwoServeBottle() {
         >
           <p
             className="
+              hidden
+              md:block
               font-sf-pro
               text-[15px]
               font-bold

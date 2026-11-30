@@ -64,7 +64,7 @@ function MixerCard({ flavor, index }) {
   return (
     <article className="min-w-0">
       <Link href={`${flavor.href}`}>
-      <div className="group relative aspect-square w-full overflow-hidden">
+      <div className="group relative aspect-square w-full overflow-hidden lg:aspect-[5/4]">
         <AnimatePresence mode="sync">
           {selectedImage ? (
             selectedHoverImage ? (
@@ -141,12 +141,12 @@ function MixerCard({ flavor, index }) {
         </AnimatePresence>
       </div>
     </Link>
-      <div className="mt-3 sm:mt-4 lg:mt-7">
-        <h3 className="font-sf-pro text-[14px] font-semibold leading-[17px] text-white sm:text-[16px]">
+      <div className="mt-3 sm:mt-4 lg:mt-5">
+        <h3 className="line-clamp-2 min-h-[34px] font-sf-pro text-[14px] font-semibold leading-[17px] text-white sm:line-clamp-1 sm:min-h-0 sm:text-[16px] sm:leading-[19px]">
           BarCraft {flavor.name} Mixer
         </h3>
 
-        <p className="mt-[6px] line-clamp-2 max-w-[430px] font-sf-pro text-[12px] font-normal leading-[16px] text-white/60 sm:line-clamp-none sm:text-[14px] sm:leading-[18px]">
+        <p className="mt-[6px] line-clamp-2 min-h-[32px] max-w-[430px] font-sf-pro text-[12px] font-normal leading-[16px] text-white/60 sm:min-h-[36px] sm:text-[14px] sm:leading-[18px]">
           {flavor.description}
         </p>
 
