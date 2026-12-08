@@ -5,8 +5,9 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { useShop } from "@/components/shop/ShopProvider";
-import { PriceTag, QuantityStepper, BagIcon } from "@/components/shop/ui";
-import { FREE_SHIPPING_FROM, formatPrice } from "@/lib/pricing";
+import { PriceTag, QuantityStepper, BagIcon, WhatsAppIcon } from "@/components/shop/ui";
+import { FREE_SHIPPING_FROM, formatPrice, shippingFor } from "@/lib/pricing";
+import { WHATSAPP_DISPLAY, orderMessage, whatsappLink } from "@/lib/whatsapp";
 
 export default function CartDrawer() {
   const { cart, cartOpen, closeCart, subtotal, savings, updateQty, removeFromCart } = useShop();
@@ -157,14 +158,24 @@ export default function CartDrawer() {
                   You save {formatPrice(savings)}
                 </p>
               )}
-              <p className="mt-1 text-[12px] text-white/50">Delivery calculated at checkout.</p>
+              <p className="mt-1 text-[12px] text-white/50">
+                Online payment is coming soon. Order on WhatsApp and we&apos;ll confirm delivery with you.
+              </p>
 
-              <Link
-                href="/checkout"
-                className="mt-4 flex h-[50px] w-full items-center justify-center bg-brand-yellow text-[15px] font-bold uppercase tracking-wider text-black transition hover:bg-white"
+              <a
+                href={whatsappLink(
+                  orderMessage({ cart, subtotal, shipping: shippingFor(subtotal), total: subtotal + shippingFor(subtotal) })
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 flex h-[56px] w-full items-center justify-center gap-3 bg-[#25D366] px-4 text-black transition hover:bg-[#1EBE5A]"
               >
-                Checkout
-              </Link>
+                <WhatsAppIcon className="h-7 w-7 shrink-0" />
+                <span className="flex flex-col items-start leading-tight">
+                  <span className="text-[14px] font-bold uppercase tracking-wider">Order on WhatsApp</span>
+                  <span className="text-[13px] font-semibold">{WHATSAPP_DISPLAY}</span>
+                </span>
+              </a>
               <button
                 type="button"
                 onClick={closeCart}

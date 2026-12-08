@@ -7,6 +7,13 @@ export const NAV_ITEMS = [
   { label: "Blog", href: "/blog" },
 ];
 
+// The footer's page list: the navbar pages plus pages only linked from the footer
+export const FOOTER_LINKS = [
+  ...NAV_ITEMS.slice(0, 2),
+  { label: "Mocktail Mixers", href: "/mocktail-mixers" },
+  ...NAV_ITEMS.slice(2),
+];
+
 export const POLICY_LINKS = [
   { label: "Privacy Policy", href: "/privacy-policy" },
   { label: "Cookie Policy", href: "/cookie-policy" },

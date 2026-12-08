@@ -1,0 +1,56 @@
+/* Animations for the /mocktail-mixers page. Class names start with "mk-". */
+
+/* Floating stickers bob gently and wiggle on hover */
+.mk-bob {
+  animation: mk-bob 4s ease-in-out infinite;
+}
+.mk-bob:hover {
+  animation: mk-wiggle 0.5s ease-in-out;
+}
+@keyframes mk-bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -7px; }
+}
+@keyframes mk-wiggle {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  25% { rotate: -7deg; }
+  75% { rotate: 7deg; }
+}
+
+/* Fizz bubbles rising behind the mood matcher */
+.mk-rise {
+  animation: mk-rise linear infinite;
+}
+@keyframes mk-rise {
+  0% { transform: translateY(0) scale(0.8); opacity: 0; }
+  12% { opacity: 0.8; }
+  100% { transform: translateY(-560px) scale(1.15); opacity: 0; }
+}
+
+/* Slot-machine flicker while the roulette spins */
+.mk-slot {
+  animation: mk-slot 0.09s linear infinite;
+}
+@keyframes mk-slot {
+  0% { transform: translateY(-30%); opacity: 0.3; }
+  100% { transform: translateY(30%); opacity: 1; }
+}
+
+/* A recipe the visitor jumped to from the mood matcher */
+.mk-flash {
+  animation: mk-flash 1.6s ease-out;
+}
+@keyframes mk-flash {
+  0%, 40% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-bob,
+  .mk-rise,
+  .mk-slot,
+  .mk-flash {
+    animation: none !important;
+  }
+  .mk-rise { display: none; }
+}

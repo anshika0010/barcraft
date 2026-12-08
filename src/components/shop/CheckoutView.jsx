@@ -4,11 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { cloneElement, useState } from "react";
 import { useShop } from "@/components/shop/ShopProvider";
-import { QuantityStepper } from "@/components/shop/ui";
+import { QuantityStepper, WhatsAppIcon } from "@/components/shop/ui";
 import { FREE_SHIPPING_FROM, formatPrice, shippingFor } from "@/lib/pricing";
+import { WHATSAPP_DISPLAY, orderMessage, whatsappLink } from "@/lib/whatsapp";
 
-// Two steps: delivery details, then review & pay. Online payment isn't set up
-// yet, so the last step says so and NO order is placed.
+// Two steps: delivery details, then review. Online payment isn't set up yet,
+// so the order is sent to us on WhatsApp with the cart and address filled in.
 
 const DETAILS_KEY = "barcraft-checkout-details";
 
@@ -48,6 +49,20 @@ const saveDetails = (details) => {
     // Not saved; checkout still works
   }
 };
+
+function WhatsAppOrderButton({ href, className = "" }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`flex h-[52px] w-full items-center justify-center gap-2 bg-[#25D366] px-4 text-[15px] font-bold uppercase tracking-wider text-black transition hover:bg-[#1EBE5A] ${className}`}
+    >
+      <WhatsAppIcon className="h-6 w-6 shrink-0" />
+      Order on WhatsApp
+    </a>
+  );
+}
 
 function validate(details) {
   const errors = {};
@@ -125,7 +140,7 @@ export default function CheckoutView() {
       <ol className="mt-6 flex items-center gap-3 font-sf-pro text-[13px] font-semibold uppercase tracking-wider">
         <li className={step === "details" ? "text-brand-yellow" : "text-white/60"}>1. Delivery details</li>
         <li aria-hidden="true" className="text-white/30">—</li>
-        <li className={step === "review" ? "text-brand-yellow" : "text-white/60"}>2. Review &amp; pay</li>
+        <li className={step === "review" ? "text-brand-yellow" : "text-white/60"}>2. Review &amp; order</li>
       </ol>
 
       <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-14">
@@ -169,6 +184,19 @@ export default function CheckoutView() {
               >
                 Continue to review
               </button>
+
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-white/70 sm:col-span-2">
+                <WhatsAppIcon className="h-5 w-5 shrink-0 text-[#25D366]" />
+                Prefer to chat?
+                <a
+                  href={whatsappLink(orderMessage({ cart, subtotal, shipping, total }))}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#25D366] underline-offset-2 hover:underline"
+                >
+                  Send your cart on WhatsApp
+                </a>
+              </p>
             </form>
           ) : (
             <div className="space-y-6">
@@ -196,19 +224,17 @@ export default function CheckoutView() {
               </section>
 
               <section className="border border-brand-yellow/60 p-5">
-                <h2 className="text-[13px] font-bold uppercase tracking-wider text-brand-yellow">Payment</h2>
-                <p className="mt-3 text-[16px] font-semibold">Online payment is coming soon.</p>
+                <h2 className="text-[13px] font-bold uppercase tracking-wider text-brand-yellow">Place your order</h2>
+                <p className="mt-3 text-[16px] font-semibold">Order on WhatsApp</p>
                 <p className="mt-1 text-[14px] leading-[1.5] text-white/70">
-                  We&apos;re setting up secure payments. Your order has <strong>not</strong> been placed and
-                  you have not been charged. Your cart and details are saved on this device.
+                  Online payment is coming soon. For now, send us your order on WhatsApp at{" "}
+                  <span className="whitespace-nowrap font-semibold text-white">{WHATSAPP_DISPLAY}</span>: your cart and
+                  address are already filled in, just tap send and we&apos;ll confirm payment and delivery with you.
                 </p>
-                <button
-                  type="button"
-                  disabled
-                  className="mt-5 h-[52px] w-full cursor-not-allowed bg-white/15 text-[15px] font-bold uppercase tracking-wider text-white/60"
-                >
-                  Pay {formatPrice(total)} · Coming soon
-                </button>
+                <WhatsAppOrderButton
+                  href={whatsappLink(orderMessage({ cart, subtotal, shipping, total, details }))}
+                  className="mt-5"
+                />
               </section>
             </div>
           )}

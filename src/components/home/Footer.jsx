@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUp } from "lucide-react";
-import { NAV_ITEMS, POLICY_LINKS } from "@/lib/navigation";
+import { FOOTER_LINKS, POLICY_LINKS } from "@/lib/navigation";
 
 const CONTACT_EMAIL = "barcraft_social@tcc-international.com";
 
@@ -77,7 +77,7 @@ export default function Footer() {
       
         </div>
 
-        <FooterColumn title="Explore" links={NAV_ITEMS} />
+        <FooterColumn title="Explore" links={FOOTER_LINKS} />
         <FooterColumn title="Policies" links={POLICY_LINKS} />
 
         {/* SOCIAL MEDIA */}

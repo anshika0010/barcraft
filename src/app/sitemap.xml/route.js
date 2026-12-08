@@ -70,6 +70,7 @@ export async function GET() {
   const urls = [
     page("/", 1),
     page("/mixers", 0.8),
+    page("/mocktail-mixers", 0.8),
     page("/recipes", 0.8),
     page("/booking", 0.8),
     page("/blog", 0.8),
