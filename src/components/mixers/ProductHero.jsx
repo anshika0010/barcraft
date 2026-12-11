@@ -14,14 +14,22 @@ const MAX_IMAGES = 5;
 // the other size, the lifestyle banner and the label artwork
 function galleryImages(product, option, sizes) {
   const name = product.name;
+
+  // Mixers with our own photo set ("public/product images"): only those photos,
+  // whichever bottle size is selected
+  if (product.photos?.length) {
+    const labels = ["bottle", "styled photo", "served in a glass", "how to mix"];
+    return product.photos.map((src, index) => ({ src, alt: `${name} ${labels[index] || "photo"}` }));
+  }
+
   const candidates = [
     option?.image && { src: option.image, alt: `${name} ${option.size} bottle` },
     product.glassImage && { src: product.glassImage, alt: `${name} served in a glass` },
     ...sizes
       .filter((item) => item !== option && item.image)
       .map((item) => ({ src: item.image, alt: `${name} ${item.size} bottle` })),
-    option?.banner && { src: option.banner, alt: `${name} lifestyle photo`, fit: "contain" },
-    option?.label && { src: option.label, alt: `${name} label with ingredients`, fit: "contain" },
+    option?.banner && { src: option.banner, alt: `${name} lifestyle photo` },
+    option?.label && { src: option.label, alt: `${name} label with ingredients` },
   ].filter(Boolean);
 
   // The admin's feature image is usually the 550ml photo under another URL,
@@ -120,17 +128,21 @@ export default function ProductHero({ data }) {
               </div>
             )}
 
-            <p className="mt-[18px] max-w-[615px] font-sf-pro text-[16px] font-medium leading-[1.4] text-white/85 md:text-[17px]">
+            <p className="mt-[18px] max-w-[605px] font-sf-pro text-[16px] font-medium leading-[1.4] text-white/85 md:text-[17px]">
               {product.description}
             </p>
 
             {/* BOTTLE SIZE */}
             {bottleSizes.length > 0 && (
-              <div className="mt-[24px]">
+              <div className="mt-[24px] w-full max-w-[605px]">
                 <div className="mb-[10px] font-sf-pro text-[13px] font-bold uppercase text-[#FFAB98]">
                   Bottle size
                 </div>
-                <div className="flex flex-wrap gap-[10px]">
+                {/* One column per size, spanning the same width as the buy buttons and details below */}
+                <div
+                  className="grid gap-[10px]"
+                  style={{ gridTemplateColumns: `repeat(${Math.min(bottleSizes.length, 3)}, minmax(0, 1fr))` }}
+                >
                   {bottleSizes.map((item) => {
                     const selected = selectedOption?.size === item.size;
                     // One serve is 25ml: 550ml → 22 servings, 50ml → 2
@@ -142,7 +154,7 @@ export default function ProductHero({ data }) {
                         type="button"
                         onClick={() => setSelectedSize(item.size)}
                         aria-pressed={selected}
-                        className={`flex min-w-[110px] flex-col items-start border border-[#FFAB98] px-[14px] py-[9px] text-left font-sf-pro transition ${
+                        className={`flex flex-col items-start border border-[#FFAB98] px-[14px] py-[9px] text-left font-sf-pro transition ${
                           selected ? "bg-[#FFAB98] text-black" : "text-white hover:bg-white/5"
                         }`}
                       >

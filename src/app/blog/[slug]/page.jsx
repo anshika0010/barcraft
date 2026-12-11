@@ -54,7 +54,8 @@ const getBlogBySlug = cache(async (slug) => {
     excerpt: blog.description,
     image: blog.image,
     content: blog.content,
-    author: blog.author,
+    // Some posts are saved as "By Barcraft Team"; the page adds its own "By"
+    author: blog.author?.replace(/^\s*by\s+/i, "").trim() || "",
     date: blog.createdAt,
     updatedAt: blog.updatedAt,
     categoryId: blog.categoryId?._id,

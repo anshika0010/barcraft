@@ -18,13 +18,15 @@ export const metadata = buildMetadata({
 
 export default async function RecipesPage() {
   const recipes = await getRecipes();
+  // Distinct recipes, so an entry saved twice in the admin isn't counted twice
+  const recipeCount = recipes ? new Set(recipes.map((recipe) => recipe.name.toLowerCase())).size : null;
 
   return (
     <>
       <Navbar />
 
       <main>
-        <RecipesHero />
+        <RecipesHero count={recipeCount} />
         <RecipesBrowser recipes={recipes} />
         {/* Other recipe sections will come here */}
       </main>

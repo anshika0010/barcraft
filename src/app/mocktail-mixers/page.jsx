@@ -34,7 +34,8 @@ export default async function MocktailMixersPage() {
 
   return (
     <>
-      <Navbar />
+      {/* Black bar on this page only; every other page keeps the see-through one */}
+      <Navbar solid />
       <MocktailLanding mocktails={mocktails} mixers={mixers} />
       <Footer />
       {mocktails.length > 0 && <JsonLd data={itemList} />}

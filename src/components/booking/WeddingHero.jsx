@@ -5,7 +5,7 @@ import Link from "next/link";
 
 export default function WeddingHero() {
   return (
-    <section className="relative min-h-screen w-full overflow-hidden bg-black">
+    <section className="relative min-h-screen w-full overflow-hidden bg-black max-[640px]:min-h-svh">
       {/* =====================================================
           BACKGROUND IMAGE
       ====================================================== */}
@@ -20,7 +20,7 @@ export default function WeddingHero() {
           object-center
 
           max-[900px]:object-[58%_center]
-          max-[640px]:object-[62%_center]
+          max-[640px]:object-[50%_center]
         "
       />
 
@@ -78,19 +78,19 @@ export default function WeddingHero() {
           justify-end
 
           px-[44px]
-          pb-[35px]
+          pb-[55px]
           pt-[350px]
 
           max-[1100px]:px-[32px]
 
           max-[900px]:px-7
 
-          max-[640px]:
-            items-end
-            justify-center
-            px-5
-            pb-[55px]
-            pt-[110px]
+          max-[640px]:min-h-svh
+          max-[640px]:items-end
+          max-[640px]:justify-center
+          max-[640px]:px-5
+          max-[640px]:pb-8
+          max-[640px]:pt-[88px]
         "
       >
         <div
@@ -124,13 +124,13 @@ export default function WeddingHero() {
 
               max-[640px]:text-[52px]
 
-              max-[430px]:text-[43px]
-             
+              max-[430px]:text-[40px]
+              max-[360px]:text-[34px]
             "
           >
             <h3 className="text-align-right tracking-wide">10 events</h3>
         
-            <h1 className="text-[60px] md:text-[100px]">1000 SERVINGS. FREE</h1>
+            <h1 className="text-[60px] max-[430px]:text-[52px] max-[360px]:text-[44px] md:text-[100px]">1000 SERVINGS. FREE</h1>
           </div>
 
           {/* =================================================
@@ -141,6 +141,7 @@ export default function WeddingHero() {
               mx-auto
               mt-[21px]
               max-w-[525px]
+              max-[640px]:mt-4
               font-sf-pro
               text-[17px]
               leading-[1.2]
@@ -161,7 +162,7 @@ export default function WeddingHero() {
           {/* =================================================
               CTA
           ================================================== */}
-          <div className="mt-[38px]">
+          <div className="mt-[38px] max-[640px]:mt-6">
             <Link
               href="#register"
               className="

@@ -38,24 +38,25 @@ export default function BlogDetail({ post }) {
         className="
           px-[30px]
           pb-[70px]
-          pt-[145px]
+          pt-[118px]
 
           md:px-8
           md:pb-[80px]
 
           max-[640px]:px-5
           max-[640px]:pb-[55px]
-          max-[640px]:pt-[115px]
+          max-[640px]:pt-[88px]
         "
       >
         <div className="mx-auto w-full max-w-[1380px]">
 
-          {/* Back */}
+          {/* Back (its own line, so it doesn't run into the category label) */}
 
           <Link
             href="/blog"
             className="
-              inline-flex
+              flex
+              w-fit
               items-center
               gap-2
               font-sf-pro
@@ -76,7 +77,7 @@ export default function BlogDetail({ post }) {
           {post.category && (
             <div
               className="
-                mt-[38px]
+                mt-[18px]
                 inline-flex
                 bg-[#FFD400]
                 px-[14px]

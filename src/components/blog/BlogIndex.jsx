@@ -152,18 +152,19 @@ function PostGrid({ posts }) {
         <article key={post.id} className="min-w-0">
 
           <Link href={`/blog/${post.slug}`}>
-            <div className="relative aspect-[1.43] w-full overflow-hidden">
+            {/* 16:9 to match the blog images, so there's no empty band under the picture */}
+            <div className="relative aspect-video w-full overflow-hidden">
               <Image
                 src={post.image==""?'/not-found.png':post.image}
                 alt={post.title}
                 fill
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                className="object-contain transition-transform duration-500 ease-out hover:scale-[1.02]"
+                className="object-cover object-center transition-transform duration-500 ease-out hover:scale-[1.02]"
               />
             </div>
           </Link>
 
-          <div className="mt-[15px] flex items-center gap-3">
+          <div className="mt-3 flex items-center gap-3">
             {post.category && (
               <span className="font-sf-pro text-[11px] font-bold uppercase tracking-[0.15em] text-brand-yellow">
                 {post.category}
@@ -209,12 +210,12 @@ function BlogHero() {
     <section className="relative w-full overflow-hidden bg-black">
       <div className="relative min-h-[70svh] w-full lg:min-h-[640px]">
         <Image
-          src="/home/Blogs/1.png"
-          alt="Bartender crafting a cocktail"
+          src="/images/blog-hero.webp"
+          alt="Bartender shaking a cocktail"
           fill
           priority
           sizes="100vw"
-          className="object-cover object-center"
+          className="object-cover object-[center_35%]"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-black/25" />
         <div className="absolute inset-x-0 bottom-0 h-[45%] bg-gradient-to-t from-black to-transparent" />

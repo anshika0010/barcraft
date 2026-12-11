@@ -1,5 +1,6 @@
 import Script from "next/script";
 import ShopProvider from "@/components/shop/ShopProvider";
+import AuthProvider from "@/components/auth/AuthProvider";
 import "./globals.css";
 import {
   SITE_URL,
@@ -39,12 +40,7 @@ export const metadata = {
     description: SITE_DESCRIPTION,
     images: [{ url: DEFAULT_OG_IMAGE, alt: "BarCraft Crafted Cocktail Mixer" }],
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "BarCraft | Crafted Cocktail & Mocktail Mixers",
-    description: SITE_DESCRIPTION,
-    images: [DEFAULT_OG_IMAGE],
-  },
+
   robots: {
     index: true,
     follow: true,
@@ -99,7 +95,10 @@ export default function RootLayout({ children }) {
         </noscript>
         {/* End Google Tag Manager */}
 
-        <ShopProvider>{children}</ShopProvider>
+        {/* AuthProvider must wrap everything: the Navbar on every page reads the signed-in customer */}
+        <AuthProvider>
+          <ShopProvider>{children}</ShopProvider>
+        </AuthProvider>
 
         {/* Google Tag Manager — loaded after hydration so it doesn't block rendering */}
         <Script id="gtm" strategy="afterInteractive">

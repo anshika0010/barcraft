@@ -173,7 +173,7 @@ export default function CartDrawer() {
                 <WhatsAppIcon className="h-7 w-7 shrink-0" />
                 <span className="flex flex-col items-start leading-tight">
                   <span className="text-[14px] font-bold uppercase tracking-wider">Order on WhatsApp</span>
-                  <span className="text-[13px] font-semibold">{WHATSAPP_DISPLAY}</span>
+                  {/* <span className="text-[13px] font-semibold">{WHATSAPP_DISPLAY}</span> */}
                 </span>
               </a>
               <button

@@ -91,16 +91,17 @@ function RecipeCard({ recipe, mixer, tilt, highlighted }) {
       }`}
       style={highlighted ? { outline: `5px solid ${style.accent}`, outlineOffset: "4px" } : undefined}
     >
-      <div className="relative aspect-[4/3] w-full border-b-[3px] border-[#1E1E24]" style={{ backgroundColor: style.tint }}>
+      <div className="relative aspect-[4/3] w-full border-b-[3px] border-[#1E1E24]" style={{ backgroundColor: recipe.imageBg || style.tint }}>
         <Image
           src={recipe.image}
           alt={recipe.name}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          className="object-cover"
+          // "contain" shows the whole photo (set per recipe in src/lib/mocktails.js)
+          className={recipe.imageFit === "contain" ? "object-contain" : "object-cover"}
         />
         <span className="absolute left-3 top-3 -rotate-6 rounded-full border-[3px] border-[#1E1E24] bg-[#FFD600] px-3 py-1 font-movault text-[20px] uppercase leading-none shadow-[2px_2px_0_#1E1E24]">
-          ⏱ 30 sec
+          ⏱ 10 sec
         </span>
         <span className="absolute right-3 top-3 rotate-6 rounded-full border-[3px] border-[#1E1E24] bg-white px-3 py-1 font-sf-pro text-[13px] font-bold uppercase tracking-wider">
           0% ABV
@@ -108,7 +109,7 @@ function RecipeCard({ recipe, mixer, tilt, highlighted }) {
       </div>
 
       <div className="flex flex-1 flex-col p-5" style={{ backgroundColor: `${style.tint}` }}>
-        <h3 className="font-movault text-[44px] uppercase leading-[0.9] lg:text-[48px]">{recipe.name}</h3>
+        <h3 className="font-movault text-[44px] uppercase leading-[0.9] tracking-normal sm:tracking-[0.06em] lg:text-[48px]">{recipe.name}</h3>
         <p className="mt-1 font-sf-pro text-[15px] font-semibold text-[#1E1E24]/70">
           Made with BarCraft {recipe.mixerName} Mixer
         </p>

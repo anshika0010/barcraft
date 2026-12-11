@@ -132,7 +132,8 @@ export default async function MixerPage({ params }) {
         <MixerRecipes data={mixer} />
         <IngredientsNutrition data={mixer}/>
         {/* <MoreMixers data={mixer} /> */}
-        <FAQs items={faqItems.length ? faqItems : undefined} />
+        {/* Tighter top than the shared default, so the questions follow on from the section above */}
+        <FAQs items={faqItems.length ? faqItems : undefined} className="pt-4! lg:pt-6!" />
       </main>
 
       <Footer />

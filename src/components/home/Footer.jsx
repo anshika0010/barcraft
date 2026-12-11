@@ -10,6 +10,9 @@ const CONTACT_EMAIL = "barcraft_social@tcc-international.com";
 // Shared by every footer column heading so they always match
 const COLUMN_HEADING = "font-movault text-[45px] uppercase leading-none text-brand-yellow";
 
+// Same side spacing as the header, so every footer row lines up with it on both sides
+const SIDE_PADDING = "px-4 sm:px-6 lg:px-[28px]";
+
 
 const SOCIAL_LINKS = [
   {
@@ -22,11 +25,7 @@ const SOCIAL_LINKS = [
     href: "https://www.instagram.com/barcraft_official/",
     Icon: InstagramIcon,
   },
-  {
-    label: "X (Twitter)",
-    href: "https://x.com/barcraft_official", // <-- confirm handle
-    Icon: XIcon,
-  },
+ 
   {
     label: "YouTube",
     href: "https://www.youtube.com/@barcraft_official",
@@ -46,16 +45,19 @@ export default function Footer() {
       "
     >
       {/* =====================================================
-          TOP FOOTER AREA: about | pages | policies (+ back to top)
+          TOP FOOTER AREA: about | explore | policies | follow us
+          On desktop the link columns are as wide as their links and spread
+          out evenly, so the last one ends at the right margin like the
+          header does, rather than leaving empty space on the right.
       ====================================================== */}
       <div
-        className="
+        className={`
           relative z-20
           grid grid-cols-2 gap-x-6 gap-y-10
-          px-4 pt-12
-          sm:grid-cols-2 sm:px-6
-          lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:gap-10 xl:gap-14 lg:px-[30px] lg:pt-[64px]
-        "
+          pt-12
+          lg:grid-cols-[minmax(0,420px)_auto_auto_auto] lg:justify-between lg:gap-x-10 lg:pt-[64px]
+          ${SIDE_PADDING}
+        `}
       >
         {/* ABOUT BARCRAFT */}
         <div className="col-span-2 lg:col-span-1">
@@ -102,44 +104,27 @@ export default function Footer() {
           </ul>
         </nav>
 
-      
-        <button
-          type="button"
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          aria-label="Back to top"
-          className="
-            group flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center
-            justify-self-end rounded-full border border-white/35
-            text-white/55 transition-colors duration-200
-            hover:border-white hover:text-white
-            self-end lg:self-start
-          "
-        >
-          <ArrowUp
-            size={20}
-            strokeWidth={1.8}
-            className="transition-transform duration-200 group-hover:-translate-y-0.5"
-          />
-        </button> 
+ 
       </div>
 
       {/* =====================================================
           DIVIDER
       ====================================================== */}
-      <div className="relative z-20 mx-[5px] mt-5 h-px bg-white/35 md:mt-[60px]" />
+      <div className={`relative z-20 mt-8 md:mt-[60px] ${SIDE_PADDING}`}>
+        <div className="h-px bg-white/35" />
+      </div>
 
       {/* =====================================================
           COPYRIGHT
       ====================================================== */}
       <div
-        className="
+        className={`
           relative z-20
-          flex items-center
-          px-4 py-2
-          sm:px-6
+          flex items-center justify-between gap-4
+          py-3
           md:min-h-[80px] md:py-0
-          lg:px-[30px]
-        "
+          ${SIDE_PADDING}
+        `}
       >
         <p
           className="
@@ -150,6 +135,24 @@ export default function Footer() {
         >
           © 2026 BarCraft. All rights reserved.
         </p>
+
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          aria-label="Back to top"
+          className="
+            group flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center
+            rounded-full border border-white/35
+            text-white/55 transition-colors duration-200
+            hover:border-white hover:text-white
+          "
+        >
+          <ArrowUp
+            size={20}
+            strokeWidth={1.8}
+            className="transition-transform duration-200 group-hover:-translate-y-0.5"
+          />
+        </button>
 
       </div>
 

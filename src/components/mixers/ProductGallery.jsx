@@ -6,7 +6,11 @@ import { useRef, useState } from "react";
 // Product photos: a large main image with arrows (and swipe on touch screens)
 // plus thumbnails, which sit in a column on the left from `lg` up and in a row
 // underneath on smaller screens.
-// images: [{ src, alt, fit?: "cover" | "contain" }]
+// Photos are always shown whole (object-contain), so a bottle is never cut off
+// at the top or bottom, whatever shape the photo is. The main image is sized
+// to the screen height: on desktop it fits below the header, on tablets it
+// takes about 60% of the screen so the product details start on the first view.
+// images: [{ src, alt }]
 export default function ProductGallery({ images }) {
   const [active, setActive] = useState(0);
   const touchStart = useRef(null);
@@ -28,10 +32,10 @@ export default function ProductGallery({ images }) {
   };
 
   return (
-    <div className="flex flex-col gap-3 lg:flex-row-reverse lg:gap-4">
+    <div className="flex flex-col gap-3 lg:flex-row-reverse lg:justify-end lg:gap-4">
       {/* MAIN IMAGE */}
       <div
-        className="relative aspect-[4/5] w-full overflow-hidden bg-[#111]"
+        className="relative aspect-[4/5] w-full shrink-0 overflow-hidden bg-[#111] md:w-[min(100%,calc(60svh*0.8))] md:self-center lg:w-[min(100%,calc((100svh-176px)*0.8))] lg:self-start"
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
         role="region"
@@ -44,13 +48,13 @@ export default function ProductGallery({ images }) {
             src={image.src}
             alt={image.alt}
             fill
-            sizes="(max-width: 1024px) 100vw, 50vw"
+            sizes="(max-width: 768px) 100vw, (max-width: 1024px) 60vw, 50vw"
             loading={index === 0 ? "eager" : "lazy"}
             fetchPriority={index === 0 ? "high" : undefined}
             aria-hidden={index !== active}
-            className={`transition-opacity duration-300 ${
-              image.fit === "contain" ? "object-contain" : "object-cover"
-            } ${index === active ? "opacity-100" : "opacity-0"}`}
+            className={`object-contain transition-opacity duration-300 ${
+              index === active ? "opacity-100" : "opacity-0"
+            }`}
           />
         ))}
 
@@ -68,7 +72,7 @@ export default function ProductGallery({ images }) {
 
       {/* THUMBNAILS */}
       {count > 1 && (
-        <ul className="flex gap-2 overflow-x-auto lg:w-[84px] lg:shrink-0 lg:flex-col lg:overflow-visible">
+        <ul className="flex max-w-full gap-2 overflow-x-auto md:self-center lg:w-[84px] lg:shrink-0 lg:flex-col lg:self-start lg:overflow-visible">
           {images.map((image, index) => (
             <li key={image.src} className="shrink-0">
               <button
@@ -85,7 +89,7 @@ export default function ProductGallery({ images }) {
                   alt=""
                   fill
                   sizes="84px"
-                  className={image.fit === "contain" ? "object-contain" : "object-cover"}
+                  className="object-contain"
                 />
               </button>
             </li>

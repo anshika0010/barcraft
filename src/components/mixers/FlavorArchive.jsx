@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
+import BlinkitButton from "@/components/shop/BlinkitButton";
 import ProductCardActions from "@/components/shop/ProductCardActions";
 import { mergeCatalog } from "@/lib/catalog";
 const POUR_STEPS = [
@@ -131,7 +132,7 @@ function CollectionSection({ collection, number }) {
           alt=""
           fill
           sizes="100vw"
-          className="object-cover"
+          className="object-contain"
           style={{ objectPosition: collection.bannerPosition ?? "center" }}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/10" />
@@ -197,6 +198,7 @@ function FlavorCard({ flavor, index }) {
 
   return (
     <article className="min-w-0">
+      {/* Card keeps its shape; the photo shrinks to fit inside it so the whole bottle shows */}
       <div className="group relative aspect-square w-full overflow-hidden lg:aspect-[5/4]">
         <AnimatePresence mode="sync">
           {selectedImage ? (
@@ -217,10 +219,7 @@ function FlavorCard({ flavor, index }) {
                   alt={`BarCraft ${flavor.name} Mixer`}
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                  className="object-cover"
-                  style={{
-                    objectPosition: flavor.imagePosition ?? "center",
-                  }}
+                  className="object-contain"
                 />
 
                 <Image
@@ -228,7 +227,7 @@ function FlavorCard({ flavor, index }) {
                   alt=""
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                  className="object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                  className="object-contain opacity-0 transition-opacity duration-500 group-hover:opacity-100"
                 />
               </motion.div>
             ) : (
@@ -257,10 +256,7 @@ function FlavorCard({ flavor, index }) {
                   alt={`BarCraft ${flavor.name} Mixer`}
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                  className="object-cover"
-                  style={{
-                    objectPosition: flavor.imagePosition ?? "center",
-                  }}
+                  className="object-contain"
                 />
               </motion.div>
             )
@@ -294,9 +290,13 @@ function FlavorCard({ flavor, index }) {
       </div>
 
       <div className="mt-3 sm:mt-4 lg:mt-5">
-        <h3 className="line-clamp-2 min-h-[34px] font-sf-pro text-[14px] font-semibold leading-[17px] text-white sm:line-clamp-1 sm:min-h-0 sm:text-[16px] sm:leading-[19px]">
-          BarCraft {flavor.name} Mixer
-        </h3>
+        {/* Name on the left, Blinkit button (if sold there) on the right */}
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="line-clamp-2 min-h-[34px] min-w-0 flex-1 font-sf-pro text-[14px] font-semibold leading-[17px] text-white sm:line-clamp-1 sm:min-h-0 sm:text-[16px] sm:leading-[19px]">
+            BarCraft {flavor.name} Mixer
+          </h3>
+          <BlinkitButton href={flavor.blinkit} />
+        </div>
 
         <p className="mt-[6px] line-clamp-2 min-h-[32px] max-w-[430px] font-sf-pro text-[12px] font-normal leading-[16px] text-white/60 sm:min-h-[36px] sm:text-[14px] sm:leading-[18px]">
           {flavor.description}

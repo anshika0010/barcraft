@@ -11,7 +11,7 @@ export const metadata = buildMetadata({
   noIndex: true,
 });
 
-const LAST_UPDATED = "10 October 2026";
+const LAST_UPDATED = "10 December 2026";
 const CONTACT_EMAIL = "barcraft_social@tcc-international.com";
 
 const linkClass =
@@ -40,7 +40,10 @@ const SECTIONS = [
   {
     title: "About the Website",
     body: [
-      "The Website is an informational site that showcases BarCraft mixers, recipes, articles and offers. You cannot buy products, make payments or create an account on it. Any purchase of BarCraft products made through a retailer, marketplace or other seller is governed by that seller's own terms.",
+      "The Website showcases BarCraft mixers, recipes, articles and offers, and lets you order BarCraft mixers from us directly. You can add products to your cart and check out, or use “Buy now” on a product page to check out that product on its own without the rest of your cart.",
+      "Online payment is not available yet. When you check out, your order (products, quantities, prices and delivery details) is sent to us on WhatsApp. Sending it does not confirm the order: an order is confirmed only once our team has confirmed availability, the final price, payment and delivery with you.",
+      "You can shop without an account. If you choose to create one, keep your password private; you are responsible for activity on your account.",
+      "Any purchase of BarCraft products made through a retailer, marketplace or other seller is governed by that seller's own terms.",
     ],
   },
   {

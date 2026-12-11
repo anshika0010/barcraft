@@ -3,11 +3,16 @@ import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import { useState } from "react";
 import Link from 'next/link' ;
+import BlinkitButton from "@/components/shop/BlinkitButton";
+import ComingSoonOverlay from "@/components/shop/ComingSoonOverlay";
 import ProductCardActions from "@/components/shop/ProductCardActions";
 
 
 // `products` are the live mixers from the product API
 export default function MixersSection({ products = [] }) {
+  // Mixers you can also buy on Blinkit come first (sort keeps the rest in order)
+  const sorted = [...products].sort((a, b) => Number(Boolean(b.blinkit)) - Number(Boolean(a.blinkit)));
+
   return (
     <section className="w-full bg-black px-4 py-[40px] sm:px-6 md:py-[80px] lg:px-[28px] lg:py-[100px]">
       {/* Section heading */}
@@ -41,7 +46,7 @@ export default function MixersSection({ products = [] }) {
           lg:grid-cols-3
         "
       >
-        {products.map((product) => (
+        {sorted.map((product) => (
           <MixerCard
             key={product.slug}
             flavor={{ ...product, href: `/mixers/${product.slug}` }}
@@ -64,6 +69,7 @@ function MixerCard({ flavor, index }) {
   return (
     <article className="min-w-0">
       <Link href={`${flavor.href}`}>
+      {/* Card keeps its shape; the photo shrinks to fit inside it so the whole bottle shows */}
       <div className="group relative aspect-square w-full overflow-hidden lg:aspect-[5/4]">
         <AnimatePresence mode="sync">
           {selectedImage ? (
@@ -84,10 +90,7 @@ function MixerCard({ flavor, index }) {
                   alt={`BarCraft ${flavor.name} Mixer`}
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                  className="object-cover"
-                  style={{
-                    objectPosition: flavor.imagePosition ?? "center",
-                  }}
+                  className="object-contain"
                 />
 
                 <Image
@@ -95,7 +98,7 @@ function MixerCard({ flavor, index }) {
                   alt=""
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                  className="object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                  className="object-contain opacity-0 transition-opacity duration-500 group-hover:opacity-100"
                 />
               </motion.div>
             ) : (
@@ -124,10 +127,7 @@ function MixerCard({ flavor, index }) {
                   alt={`BarCraft ${flavor.name} Mixer`}
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                  className="object-cover"
-                  style={{ 
-                    objectPosition: flavor.imagePosition ?? "center",
-                  }}
+                  className="object-contain"
                 />
               </motion.div>
             )
@@ -139,12 +139,18 @@ function MixerCard({ flavor, index }) {
             />
           )}
         </AnimatePresence>
+        {/* 50ml isn't on sale yet */}
+        {selectedSize === "50ml" && <ComingSoonOverlay />}
       </div>
     </Link>
       <div className="mt-3 sm:mt-4 lg:mt-5">
-        <h3 className="line-clamp-2 min-h-[34px] font-sf-pro text-[14px] font-semibold leading-[17px] text-white sm:line-clamp-1 sm:min-h-0 sm:text-[16px] sm:leading-[19px]">
-          BarCraft {flavor.name} Mixer
-        </h3>
+        {/* Name on the left, Blinkit button (if sold there) on the right */}
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="line-clamp-2 min-h-[34px] min-w-0 flex-1 font-sf-pro text-[14px] font-semibold leading-[17px] text-white sm:line-clamp-1 sm:min-h-0 sm:text-[16px] sm:leading-[19px]">
+            BarCraft {flavor.name} Mixer
+          </h3>
+          <BlinkitButton href={flavor.blinkit} />
+        </div>
 
         <p className="mt-[6px] line-clamp-2 min-h-[32px] max-w-[430px] font-sf-pro text-[12px] font-normal leading-[16px] text-white/60 sm:min-h-[36px] sm:text-[14px] sm:leading-[18px]">
           {flavor.description}

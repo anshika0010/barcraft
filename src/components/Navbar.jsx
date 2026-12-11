@@ -7,22 +7,26 @@ import { useState } from "react";
 import MixerSearch from "@/components/MixerSearch";
 import { NAV_ITEMS } from "@/lib/navigation";
 import { useShop } from "@/components/shop/ShopProvider";
-import { BagIcon, CountBadge, HeartIcon } from "@/components/shop/ui";
+import { BagIcon, CountBadge, HeartIcon, UserIcon } from "@/components/shop/ui";
+import { useAuth } from "@/components/auth/AuthProvider";
 
 const navItems = NAV_ITEMS;
 
-export default function Navbar() {
+// solid: a plain black bar instead of the see-through one (used on /mocktail-mixers)
+export default function Navbar({ solid = false }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const pathname = usePathname();
   const { cartCount, wishlistCount, openCart } = useShop();
+  const { customer } = useAuth();
+  const accountHref = customer ? "/account" : "/login";
+  const onAccountPage = ["/account", "/login", "/register"].includes(pathname);
 
   return (
     <header className="fixed left-0 right-0 top-0 z-50">
-      <nav className="relative flex h-[64px] w-full items-center px-4 border-white/30
-                    bg-white/[0.08]
-                    backdrop-blur-md
-                    sm:px-6 md:h-[86px] lg:px-[28px]">
+      <nav className={`relative flex h-[64px] w-full items-center px-4 border-white/30
+                    ${solid ? "bg-black" : "bg-white/[0.08] backdrop-blur-md"}
+                    sm:px-6 md:h-[86px] lg:px-[28px]`}>
         {/* Navigation */}
         <div className="hidden items-center lg:flex lg:gap-10 xl:gap-14 2xl:gap-[76px]">
           {navItems.map((item) => (
@@ -132,11 +136,23 @@ export default function Navbar() {
             </svg>
           </button>
 
+          {/* Account: sign in, or the account page once signed in (desktop; phones use the menu) */}
+          <Link
+            href={accountHref}
+            aria-label={customer ? "My account" : "Sign in"}
+            title={customer ? "My account" : "Sign in"}
+            className={`ml-4 hidden h-10 w-10 items-center justify-center transition hover:text-brand-yellow lg:flex ${
+              onAccountPage ? "text-brand-yellow" : "text-white"
+            }`}
+          >
+            <UserIcon className="h-6 w-6" />
+          </Link>
+
           {/* Wishlist */}
           <Link
             href="/wishlist"
             aria-label={`Wishlist${wishlistCount ? `, ${wishlistCount} items` : ""}`}
-            className={`relative ml-1 flex h-10 w-10 items-center justify-center transition hover:text-brand-yellow lg:ml-4 ${
+            className={`relative ml-1 flex h-10 w-10 items-center justify-center transition hover:text-brand-yellow ${
               pathname === "/wishlist" ? "text-brand-yellow" : "text-white"
             }`}
           >
@@ -190,6 +206,16 @@ export default function Navbar() {
               {item.label}
             </Link>
           ))}
+          <Link
+            href={accountHref}
+            onClick={() => setMenuOpen(false)}
+            className={`flex items-center gap-2 border-t border-white/10 py-3 font-sf-pro text-[16px] font-bold ${
+              onAccountPage ? "text-[#FFD400]" : "text-white"
+            }`}
+          >
+            <UserIcon className="h-5 w-5" />
+            {customer ? "My account" : "Sign in / Register"}
+          </Link>
         </div>
       )}
       

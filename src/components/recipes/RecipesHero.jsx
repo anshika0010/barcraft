@@ -1,6 +1,7 @@
 import Image from "next/image";
 
-export default function RecipesHero() {
+// count: how many recipes are live (from the API), or null if it couldn't be reached
+export default function RecipesHero({ count = null }) {
   return (
     <section className="relative min-h-screen w-full overflow-hidden bg-black">
 
@@ -134,7 +135,7 @@ export default function RecipesHero() {
               max-[640px]:text-[17px]
             "
           >
-            36 recipes for BarCraft mixers. Precision in every pour.
+            {count ? `${count} recipes` : "Recipes"} for BarCraft mixers. Precision in every pour.
             <br className="max-[500px]:hidden" />
             Pleasure in every sip.
           </p>

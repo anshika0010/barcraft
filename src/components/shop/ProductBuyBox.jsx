@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useShop } from "@/components/shop/ShopProvider";
 import { HeartIcon, QuantityStepper } from "@/components/shop/ui";
 import { FREE_SHIPPING_FROM, formatPrice } from "@/lib/pricing";
+import { saveBuyNow } from "@/lib/buyNow";
 
 // Quantity, "Add to cart", "Buy now" and wishlist on the product page.
 // `option` is the selected size: { size, price, mrp, image }
@@ -31,8 +32,9 @@ export default function ProductBuyBox({ slug, name, option, fallbackImage }) {
     image: option.image || fallbackImage,
   };
 
+  // Same width as the size selector and product details above and below it
   return (
-    <div className="mt-[22px] w-full max-w-[460px] font-sf-pro">
+    <div className="mt-[22px] w-full max-w-[605px] font-sf-pro">
       <div className="flex items-stretch gap-[10px]">
         <QuantityStepper value={qty} onChange={setQty} className="h-[50px] bg-black/30" />
 
@@ -62,8 +64,14 @@ export default function ProductBuyBox({ slug, name, option, fallbackImage }) {
       <button
         type="button"
         onClick={() => {
-          addToCart(item, qty, { open: false });
-          router.push("/checkout");
+          // Check out just this product; the cart is left as it is. If the
+          // browser blocks storage, fall back to adding it to the cart.
+          if (saveBuyNow({ ...item, key: `buy-now:${slug}:${option.size}`, qty })) {
+            router.push("/checkout?buy=now");
+          } else {
+            addToCart(item, qty, { open: false });
+            router.push("/checkout");
+          }
         }}
         className="mt-[10px] h-[50px] w-full cursor-pointer bg-brand-yellow text-[15px] font-bold uppercase tracking-wider text-black transition hover:bg-white"
       >

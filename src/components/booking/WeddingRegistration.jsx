@@ -364,6 +364,7 @@ export default function WeddingRegistration() {
 
               max-[700px]:grid-cols-1
               max-[700px]:gap-y-[30px]
+              max-[500px]:gap-y-[22px]
             "
           >
 
@@ -434,14 +435,14 @@ export default function WeddingRegistration() {
               EVENT DATE
           ================================================== */}
 
-          <div className="mt-[43px] max-[700px]:mt-[30px]">
+          <div className="mt-[43px] max-[700px]:mt-[30px] max-[500px]:mt-[22px]">
 
 
             <FieldLabel htmlFor="eventDate">
               EVENT DATE
             </FieldLabel>
 
-            <div className="relative mt-[12px]">
+            <div className="relative mt-[12px] max-[500px]:mt-[8px]">
 
               <input
                 id="eventDate"
@@ -470,6 +471,8 @@ export default function WeddingRegistration() {
 
                   max-[700px]:h-[60px]
                   max-[700px]:text-[18px]
+                  max-[500px]:h-[52px]
+                  max-[500px]:text-[16px]
 
                   [&::-webkit-calendar-picker-indicator]:absolute
                   [&::-webkit-calendar-picker-indicator]:right-[28px]
@@ -506,7 +509,7 @@ export default function WeddingRegistration() {
               EMAIL
           ================================================== */}
 
-          <div className="mt-[43px] max-[700px]:mt-[30px]">
+          <div className="mt-[43px] max-[700px]:mt-[30px] max-[500px]:mt-[22px]">
 
             <FieldLabel htmlFor="email">
               EMAIL
@@ -526,6 +529,7 @@ export default function WeddingRegistration() {
               className={`
                 mt-[12px]
                 h-[66px]
+                max-[500px]:mt-[8px]
                 w-full
                 rounded-[2px]
                 bg-[#FFD400]
@@ -537,6 +541,8 @@ export default function WeddingRegistration() {
 
                 max-[700px]:h-[60px]
                 max-[700px]:text-[18px]
+                max-[500px]:h-[52px]
+                max-[500px]:text-[16px]
 
                 ${fieldError("email") ? INVALID_INPUT_CLASSES : ""}
               `}
@@ -609,7 +615,8 @@ export default function WeddingRegistration() {
               max-[700px]:h-[56px]
               max-[700px]:text-[27px]
 
-              max-[500px]:text-[23px]
+              max-[500px]:h-[52px]
+              max-[500px]:text-[22px]
             "
           >
 
@@ -708,6 +715,7 @@ function FormField({
         className={`
           mt-[12px]
           h-[66px]
+          max-[500px]:mt-[8px]
           w-full
           rounded-[2px]
           bg-[#FFD400]
@@ -719,6 +727,8 @@ function FormField({
 
           max-[700px]:h-[60px]
           max-[700px]:text-[18px]
+          max-[500px]:h-[52px]
+          max-[500px]:text-[16px]
 
           ${error ? INVALID_INPUT_CLASSES : ""}
         `}
@@ -776,7 +786,7 @@ function FieldLabel({ children, htmlFor }) {
         text-white
         tracking-wide
 
-        max-[1023px]:text-[20px]
+        max-[640px]:text-[15px]
       "
     >
       {children}
@@ -847,7 +857,7 @@ function SelectionBox({
 
             max-[700px]:text-[22px]
 
-            max-[500px]:text-[19px]
+            max-[500px]:text-[17px]
           "
         >
           {title}
@@ -898,8 +908,8 @@ function SelectionBox({
                 max-[800px]:gap-[24px]
                 max-[800px]:text-[19px]
 
-                max-[500px]:gap-[18px]
-                max-[500px]:text-[18px]
+                max-[500px]:gap-[14px]
+                max-[500px]:text-[16px]
 
                 ${
                   disabled

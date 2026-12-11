@@ -88,7 +88,7 @@ export default function MoodMatcher({ mocktails, onViewRecipe, onOpenHack }) {
               onAccent={mood.onAccent}
               image={recipe.image}
               title={recipe.name}
-              meta={`BarCraft ${recipe.mixerName} Mixer • 30 sec`}
+              meta={`BarCraft ${recipe.mixerName} Mixer • 10 sec`}
               action="View recipe"
               onAction={() => onViewRecipe(recipe.slug)}
             />

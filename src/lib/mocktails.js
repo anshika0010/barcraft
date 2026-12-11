@@ -28,6 +28,9 @@ export const FLAVOR_STYLES = {
   mojito: { accent: "#00C853", tint: "#E6FBF0", liquid: "#C8F7A6", onAccent: "#1E1E24" },
   screwdriver: { accent: "#FF8A00", tint: "#FFF1E0", liquid: "#FFB547", onAccent: "#1E1E24" },
   "sex-on-the-beach": { accent: "#FF5E7E", tint: "#FFE9EC", liquid: "#FF7A59", onAccent: "#1E1E24" },
+  // Cola and lime. The admin's slug is "bacraft-cuba-libre", so both spellings are listed
+  "cuba-libre": { accent: "#6B3A1E", tint: "#F4EADF", liquid: "#5A2E14", onAccent: "#FFFFFF" },
+  "bacraft-cuba-libre": { accent: "#6B3A1E", tint: "#F4EADF", liquid: "#5A2E14", onAccent: "#FFFFFF" },
 };
 
 const DEFAULT_STYLE = { accent: "#FF3B6B", tint: "#FFE6EC", liquid: "#FF7A59", onAccent: "#FFFFFF" };
@@ -46,6 +49,8 @@ export const PROFILES_BY_MIXER = {
   mojito: ["Refreshing"],
   screwdriver: ["Fruity", "Refreshing"],
   "sex-on-the-beach": ["Fruity"],
+  "cuba-libre": ["Refreshing", "Tangy"],
+  "bacraft-cuba-libre": ["Refreshing", "Tangy"],
 };
 
 // Shop and recipe order: the page's hero flavours first
@@ -59,7 +64,12 @@ const MIXER_ORDER = [
   "mojito",
   "screwdriver",
   "sex-on-the-beach",
+  "cuba-libre",
+  "bacraft-cuba-libre",
 ];
+
+// Shown in the shop even without a zero-proof recipe yet
+const isShopExtra = (slug = "") => slug.includes("cuba-libre");
 
 const orderOf = (slug) => {
   const index = MIXER_ORDER.indexOf(slug);
@@ -181,16 +191,38 @@ const toGarnish = (line) => {
   return text.charAt(0).toUpperCase() + text.slice(1);
 };
 
-// "25ml BarCraft Jamun Mojito Mixer" → the Jamun Mojito product
+// Brand words and "Mixer" removed, lower-case, so "Bacraft Cuba Libre" (the
+// admin's product name) and "Barcraft cuba Libre" (a recipe line) both become "cuba libre"
+const plainName = (text = "") =>
+  text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\b(barcraft|bacraft)\b/g, " ")
+    .replace(/\bmixer\b/g, " ")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+
+// Product name without the admin's "Bacraft " typo, for "Made with BarCraft … Mixer"
+const displayName = (name = "") => name.replace(/^\s*ba?r?craft\s+/i, "").trim();
+
+// "25ml BarCraft Jamun Mojito Mixer" or "25ml Barcraft cuba Libre" → that product
 const findMixer = (ingredients, products) => {
   for (const line of ingredients) {
-    const match = line.match(/barcraft\s+(.+?)\s+mixer/i);
+    const match = line.match(/barcraft\s+(.+?)(?:\s+mixer\b|$)/i);
     if (!match) continue;
-    const name = match[1].toLowerCase();
-    const product = products.find((item) => item.name.toLowerCase() === name);
+    const name = plainName(match[1]);
+    const product = products.find((item) => plainName(item.name) === name);
     if (product) return product;
   }
   return null;
+};
+
+// Our own recipe photos (in public/), used instead of the admin's image.
+// `fit: "contain"` shows the whole photo in the card (portrait photos would
+// otherwise be cropped by the wide frame); `bg` fills the space around it.
+const RECIPE_PHOTOS = {
+  "virgin-cuba-libre": { src: "/Cuba%20Libre.webp", fit: "contain", bg: "#000000" },
 };
 
 function toMocktail(recipe, products) {
@@ -202,9 +234,11 @@ function toMocktail(recipe, products) {
     id: recipe.id,
     slug: recipe.slug,
     name: recipe.name,
-    image: recipe.image,
+    image: RECIPE_PHOTOS[recipe.slug]?.src || recipe.image,
+    imageFit: RECIPE_PHOTOS[recipe.slug]?.fit || "cover",
+    imageBg: RECIPE_PHOTOS[recipe.slug]?.bg,
     mixerSlug: mixer.slug,
-    mixerName: mixer.name,
+    mixerName: displayName(mixer.name),
     profiles: PROFILES_BY_MIXER[mixer.slug] || ["Fruity"],
     ingredients: recipe.ingredients.filter((line) => line !== garnishLine),
     steps: recipe.directions,
@@ -223,11 +257,16 @@ export async function getMocktailPageData() {
     .filter(Boolean)
     .sort((a, b) => orderOf(a.mixerSlug) - orderOf(b.mixerSlug));
 
-  // Only mixers with at least one zero-proof recipe belong on this page
+  // Mixers with at least one zero-proof recipe, plus Cuba Libre
   const mocktailMixers = new Set(mocktails.map((item) => item.mixerSlug));
   const mixers = products
-    .filter((product) => mocktailMixers.has(product.slug))
-    .sort((a, b) => orderOf(a.slug) - orderOf(b.slug));
+    .filter((product) => mocktailMixers.has(product.slug) || isShopExtra(product.slug))
+    // Mixers also sold on Blinkit come first, then the usual order
+    .sort(
+      (a, b) =>
+        Number(Boolean(b.blinkit)) - Number(Boolean(a.blinkit)) ||
+        orderOf(a.slug) - orderOf(b.slug)
+    );
 
   return { mocktails, mixers };
 }

@@ -36,9 +36,9 @@ export default function SipAndFlex({ mocktails }) {
                   className="relative aspect-[4/5] overflow-hidden rounded-[4px]"
                   style={{ backgroundColor: styleFor(recipe.mixerSlug).tint }}
                 >
-                  <Image src={recipe.image} alt={recipe.name} fill sizes="250px" className="object-cover" />
+                  <Image src={recipe.image} alt={recipe.name} fill sizes="250px" className="object-cover " />
                 </div>
-                <p className="mt-3 text-center font-movault text-[26px] uppercase leading-none">{recipe.name}</p>
+                <p className="mt-3 text-center  font-movault text-[36px] uppercase leading-3px">{recipe.name}</p>
                 <p className="mt-1 text-center font-sf-pro text-[14px] font-semibold text-[#1E1E24]/60">#BarCraftPour</p>
               </a>
             </li>

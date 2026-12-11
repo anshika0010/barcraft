@@ -1,6 +1,6 @@
 // Content for the /mixers "Flavor Archive" page.
 // `image` is set for flavors that have product photography (`hoverImage`
-// adds a glass shot swapped in on hover; `imagePosition` adjusts the crop).
+// adds a glass shot swapped in on hover; cards show photos whole, so no crop setting is needed).
 // The rest render as a colour-coded label card using `accent`.
 
 export const COLLECTIONS = [

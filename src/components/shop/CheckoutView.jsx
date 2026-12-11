@@ -3,13 +3,17 @@
 import Image from "next/image";
 import Link from "next/link";
 import { cloneElement, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useShop } from "@/components/shop/ShopProvider";
 import { QuantityStepper, WhatsAppIcon } from "@/components/shop/ui";
 import { FREE_SHIPPING_FROM, formatPrice, shippingFor } from "@/lib/pricing";
 import { WHATSAPP_DISPLAY, orderMessage, whatsappLink } from "@/lib/whatsapp";
+import { clampQty, loadBuyNow, saveBuyNow } from "@/lib/buyNow";
 
 // Two steps: delivery details, then review. Online payment isn't set up yet,
-// so the order is sent to us on WhatsApp with the cart and address filled in.
+// so the order is sent to us on WhatsApp with the items and address filled in.
+// "Buy now" on a product page opens /checkout?buy=now with just that item; the
+// cart is left as it is and isn't part of that order.
 
 const DETAILS_KEY = "barcraft-checkout-details";
 
@@ -79,7 +83,27 @@ function validate(details) {
 }
 
 export default function CheckoutView() {
-  const { hydrated, cart, subtotal, savings, updateQty, removeFromCart } = useShop();
+  const shop = useShop();
+  const { hydrated, cart } = shop;
+  const router = useRouter();
+  const buyNowMode = useSearchParams().get("buy") === "now";
+  // The product picked with "Buy now"; client-only, like the cart
+  const [buyItem, setBuyItem] = useState(() => (typeof window === "undefined" ? null : loadBuyNow()));
+  const buyingNow = buyNowMode && Boolean(buyItem);
+
+  // The items in this order: just the "Buy now" product, or the whole cart
+  const lines = buyingNow ? [buyItem] : cart;
+  const subtotal = buyingNow ? buyItem.price * buyItem.qty : shop.subtotal;
+  const savings = buyingNow ? (buyItem.mrp ? (buyItem.mrp - buyItem.price) * buyItem.qty : 0) : shop.savings;
+  const itemCount = (list) => list.reduce((sum, line) => sum + line.qty, 0);
+
+  const updateQty = (key, qty) => {
+    if (!buyingNow) return shop.updateQty(key, qty);
+    const next = { ...buyItem, qty: clampQty(qty) };
+    setBuyItem(next);
+    saveBuyNow(next);
+  };
+
   const [step, setStep] = useState("details");
   // Lazy initial state reads saved details once; the form is client-only below
   const [details, setDetails] = useState(() =>
@@ -111,7 +135,7 @@ export default function CheckoutView() {
   // Cart is read in the browser; render nothing until it's loaded
   if (!hydrated) return null;
 
-  if (cart.length === 0) {
+  if (lines.length === 0) {
     return (
       <div className="mx-auto max-w-[1380px] text-white">
         <h1 className="font-movault text-[48px] uppercase leading-none text-brand-yellow sm:text-[64px] lg:text-[80px]">
@@ -142,6 +166,33 @@ export default function CheckoutView() {
         <li aria-hidden="true" className="text-white/30">—</li>
         <li className={step === "review" ? "text-brand-yellow" : "text-white/60"}>2. Review &amp; order</li>
       </ol>
+
+      {/* Make it clear what's in this order when it isn't the whole cart */}
+      {buyingNow && (
+        <div className="mt-6 flex flex-col gap-3 border border-brand-yellow/60 bg-brand-yellow/10 p-4 font-sf-pro sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-[15px] leading-[1.45]">
+            <strong className="text-brand-yellow">Buying now:</strong> {buyItem.name} ({buyItem.size}) only.
+            {cart.length > 0 && (
+              <>
+                {" "}The {itemCount(cart)} {itemCount(cart) === 1 ? "item" : "items"} in your cart{" "}
+                {cart.length === 1 ? "isn't" : "aren't"} included and will stay there.
+              </>
+            )}
+          </p>
+          {cart.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setStep("details");
+                router.replace("/checkout");
+              }}
+              className="shrink-0 cursor-pointer self-start border border-white/60 px-4 py-2 text-[13px] font-semibold uppercase tracking-wider transition hover:border-brand-yellow hover:text-brand-yellow sm:self-auto"
+            >
+              Check out cart instead
+            </button>
+          )}
+        </div>
+      )}
 
       <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-14">
         {/* ============== LEFT: STEP CONTENT ============== */}
@@ -189,12 +240,12 @@ export default function CheckoutView() {
                 <WhatsAppIcon className="h-5 w-5 shrink-0 text-[#25D366]" />
                 Prefer to chat?
                 <a
-                  href={whatsappLink(orderMessage({ cart, subtotal, shipping, total }))}
+                  href={whatsappLink(orderMessage({ cart: lines, subtotal, shipping, total }))}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-semibold text-[#25D366] underline-offset-2 hover:underline"
                 >
-                  Send your cart on WhatsApp
+                  Send this order on WhatsApp
                 </a>
               </p>
             </form>
@@ -228,11 +279,11 @@ export default function CheckoutView() {
                 <p className="mt-3 text-[16px] font-semibold">Order on WhatsApp</p>
                 <p className="mt-1 text-[14px] leading-[1.5] text-white/70">
                   Online payment is coming soon. For now, send us your order on WhatsApp at{" "}
-                  <span className="whitespace-nowrap font-semibold text-white">{WHATSAPP_DISPLAY}</span>: your cart and
+                  <span className="whitespace-nowrap font-semibold text-white">{WHATSAPP_DISPLAY}</span>: your items and
                   address are already filled in, just tap send and we&apos;ll confirm payment and delivery with you.
                 </p>
                 <WhatsAppOrderButton
-                  href={whatsappLink(orderMessage({ cart, subtotal, shipping, total, details }))}
+                  href={whatsappLink(orderMessage({ cart: lines, subtotal, shipping, total, details }))}
                   className="mt-5"
                 />
               </section>
@@ -242,10 +293,12 @@ export default function CheckoutView() {
 
         {/* ============== RIGHT: ORDER SUMMARY ============== */}
         <aside className="h-fit border border-white/15 p-5 font-sf-pro lg:sticky lg:top-[110px]">
-          <h2 className="text-[13px] font-bold uppercase tracking-wider text-white/60">Order summary</h2>
+          <h2 className="text-[13px] font-bold uppercase tracking-wider text-white/60">
+            {buyingNow ? "Buying now" : "Order summary"} · {itemCount(lines)} {itemCount(lines) === 1 ? "item" : "items"}
+          </h2>
 
           <ul className="mt-4 divide-y divide-white/10">
-            {cart.map((line) => (
+            {lines.map((line) => (
               <li key={line.key} className="flex gap-3 py-3">
                 <div className="relative h-[72px] w-[58px] shrink-0 overflow-hidden bg-white/5">
                   {line.image && <Image src={line.image} alt={line.name} fill sizes="58px" className="object-cover" />}
@@ -259,13 +312,15 @@ export default function CheckoutView() {
                   {step === "details" && (
                     <div className="mt-2 flex items-center gap-3">
                       <QuantityStepper value={line.qty} onChange={(qty) => updateQty(line.key, qty)} className="h-[30px]" />
-                      <button
-                        type="button"
-                        onClick={() => removeFromCart(line.key)}
-                        className="text-[12px] text-white/50 hover:text-white hover:underline"
-                      >
-                        Remove
-                      </button>
+                      {!buyingNow && (
+                        <button
+                          type="button"
+                          onClick={() => shop.removeFromCart(line.key)}
+                          className="text-[12px] text-white/50 hover:text-white hover:underline"
+                        >
+                          Remove
+                        </button>
+                      )}
                     </div>
                   )}
                   {step === "review" && <p className="text-[12px] text-white/60">Qty {line.qty}</p>}

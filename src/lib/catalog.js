@@ -16,6 +16,7 @@ const toFlavor = (product) => ({
   hoverImage: product.hoverImage,
   sizes: product.sizes,
   slug: product.slug,
+  blinkit: product.blinkit,
   available: true,
 });
 

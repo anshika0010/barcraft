@@ -5,21 +5,11 @@ import Link from "next/link";
 import { useState } from "react";
 import { useShop } from "@/components/shop/ShopProvider";
 import { HeartIcon } from "@/components/shop/ui";
+import BlinkitButton from "@/components/shop/BlinkitButton";
+import ComingSoonOverlay from "@/components/shop/ComingSoonOverlay";
 import { ActiveVibe, BUTTON, Chip, SectionHeading, Sticker, Wave } from "@/components/mocktails/bits";
 import { PROFILES_BY_MIXER, styleFor } from "@/lib/mocktails";
 import { formatPrice } from "@/lib/pricing";
-
-const FLAVOR_TAGS = {
-  "jamun-mojito": "Berry • Minty",
-  "lemon-jeera-mojito": "Tangy • Desi",
-  "spicy-mango": "Sweet heat",
-  cosmopolitan: "Cranberry • Citrus",
-  "pina-colada": "Tropical • Creamy",
-  appletini: "Green apple",
-  mojito: "Lime • Mint",
-  screwdriver: "Sunny orange",
-  "sex-on-the-beach": "Peach • Orange",
-};
 
 export default function FlavorShop({ mixers }) {
   // Selected by click/tap; hovering previews another flavour's colours on desktop
@@ -111,21 +101,23 @@ function ShopCard({ mixer, active, tilt, onSelect, onPreview }) {
             alt={name}
             fill
             sizes="(max-width: 1024px) 50vw, 33vw"
-            className="object-cover transition-transform duration-500 hover:scale-105"
+            className="object-contain transition-transform duration-500 hover:scale-105"
           />
         )}
-        <span
-          className="absolute left-2 top-2 -rotate-3 rounded-full border-2 border-[#1E1E24] px-2 py-0.5 font-sf-pro text-[12px] font-bold uppercase tracking-wider sm:text-[13px]"
-          style={{ backgroundColor: style.accent, color: style.onAccent }}
-        >
-          {FLAVOR_TAGS[mixer.slug] || "Zero-proof ready"}
-        </span>
+        {/* 50ml isn't on sale yet */}
+        {size?.size === "50ml" && <ComingSoonOverlay />}
       </Link>
 
       <div className="flex flex-1 flex-col pt-3">
-        <Link href={`/mixers/${mixer.slug}`} className="font-movault text-[32px] uppercase leading-[0.9] hover:underline sm:text-[44px] lg:text-[48px]">
-          {mixer.name}
-        </Link>
+        {/* Name on the left, Blinkit button (if sold there) on the right.
+            Where the card is narrow (phones, and 3 columns at 1024-1279px)
+            the button drops under the name so the name doesn't get squeezed. */}
+        <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:justify-between sm:gap-2 lg:flex-col lg:gap-1.5 xl:flex-row xl:gap-2">
+          <Link href={`/mixers/${mixer.slug}`} className="min-w-0 break-words font-movault text-[26px] uppercase leading-[0.9] tracking-normal sm:tracking-[0.06em] hover:underline min-[400px]:text-[30px] sm:text-[44px] lg:text-[48px]">
+            {mixer.name}
+          </Link>
+          <BlinkitButton href={mixer.blinkit} className="border-2 border-[#1E1E24] text-[#1E1E24] sm:mt-0.5 lg:mt-0 xl:mt-0.5" />
+        </div>
         {profiles.length > 0 && (
           <div className="mt-2 hidden flex-wrap gap-1 sm:flex">
             {profiles.map((profile) => (
@@ -157,15 +149,18 @@ function ShopCard({ mixer, active, tilt, onSelect, onPreview }) {
           ))}
         </div>
 
-        <div className="mt-auto flex gap-1.5 pt-3 sm:gap-2">
+        <div className="mt-auto pt-3">
+        <div className="flex gap-1.5 sm:gap-2">
           <button
             type="button"
             disabled={!size?.price}
             onClick={() => addToCart(item)}
-            className={`${BUTTON} min-w-0 flex-1 whitespace-nowrap px-1 py-2 text-[13px]! tracking-normal! sm:px-4 sm:text-[16px]! sm:tracking-wide!`}
+            className={`${BUTTON} min-w-0 flex-1 whitespace-nowrap px-1 py-2 text-[12px]! tracking-normal! min-[400px]:text-[13px]! sm:px-4 sm:text-[16px]! sm:tracking-wide!`}
             style={{ backgroundColor: style.accent, color: style.onAccent }}
           >
-            Add to cart
+            {/* Very small phones only have room for "Add" */}
+            <span className="max-[379px]:hidden">Add to cart</span>
+            <span className="min-[380px]:hidden">Add</span>
           </button>
           <button
             type="button"
@@ -178,6 +173,8 @@ function ShopCard({ mixer, active, tilt, onSelect, onPreview }) {
           >
             <HeartIcon filled={wishlisted} />
           </button>
+        </div>
+
         </div>
       </div>
     </li>

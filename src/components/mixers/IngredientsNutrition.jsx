@@ -186,8 +186,9 @@ export default function IngredientsNutrition({ data }) {
             w-full
             max-w-[1440px]
             px-[84px]
-            pb-[110px]
+            pb-8
             max-[1100px]:px-[50px]
+            max-[800px]:pb-6
             max-[800px]:px-6
           "
         >

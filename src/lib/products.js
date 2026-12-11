@@ -1,5 +1,7 @@
 import { slugify } from "@/lib/slugify";
 import { resolvePrice } from "@/lib/pricing";
+import { photosFor } from "@/lib/productPhotos";
+import { blinkitLinkFor } from "@/lib/retailers";
 
 const PRODUCTS_API = "https://admin.barcraftmixer.com/barcraft/api/product/?limit=100";
 
@@ -19,8 +21,9 @@ export const toMixerSlug = (name = "") =>
   slugify(name).replace(/^barcraft-/, "").replace(/-mixer$/, "");
 
 // "BarCraft Cosmopolitan Mixer" → "Cosmopolitan"
+// Also drops the admin's "Bacraft" typo, once or twice ("BarCraft Bacraft Cuba Libre")
 const toDrinkName = (name = "") =>
-  text(name).replace(/^barcraft\s+/i, "").replace(/\s+mixer$/i, "");
+  text(name).replace(/^((barcraft|bacraft)\s+)+/i, "").replace(/\s+mixer$/i, "");
 
 // "550 ml" → "550ml"
 const toSize = (name = "") => text(name).replace(/\s+/g, "").toLowerCase();
@@ -91,6 +94,9 @@ function normalizeProduct(product) {
     return true;
   });
   const seo = product.seo || {};
+  // Our own product photos (public/products), when this mixer has them
+  const photos = photosFor(slug, name);
+  const mainImage = photos[0] || main?.image;
 
   return {
     slug,
@@ -119,12 +125,14 @@ function normalizeProduct(product) {
         ...(product.pairs?.length && { "Pairs with": list(product.pairs) }),
       },
       image: {
-        src: product.featureImage || main?.image,
+        src: photos[0] || product.featureImage || main?.image,
         alt: `${name}: ${capitalize(flavour.des)}`,
       },
-      cardImage: main?.image || product.featureImage,
+      cardImage: mainImage || product.featureImage,
       cardImage60: small?.image,
-      glassImage: product.image,
+      // The serve shot: card hover image and "served in a glass" in the gallery
+      glassImage: photos[2] || product.image,
+      photos,
       bg: main?.banners,
       bg60: small?.banners,
       wrapper: main?.label,
@@ -136,7 +144,7 @@ function normalizeProduct(product) {
         return {
           size,
           selected: index === 0,
-          image: variant.image || product.featureImage,
+          image: (variant === main && photos[0]) || variant.image || product.featureImage,
           banner: variant.banners,
           label: variant.label,
           ...resolvePrice({ slug, size, variant }),
@@ -200,18 +208,27 @@ export async function getProductBySlug(slug) {
   return products.find((product) => product.slug === slugify(slug)) ?? null;
 }
 
-// The small, serialisable summary used by cards and search
-export const toProductCard = ({ slug, product }) => ({
-  slug,
-  name: product.drink,
-  category: product.category,
-  description: product.shortDescription,
-  accent: product.accent,
-  image: product.cardImage,
-  image60: product.cardImage60,
-  hoverImage: product.glassImage,
-  sizes: product.sizes,
-});
+// The small, serialisable summary used by cards and search.
+// Cards only ever use our own photos (public/products, from "public/product
+// images"): the bottle shot, with the serve shot on hover. No admin images, and
+// the 50ml toggle keeps the same photo. A mixer without photos there shows its
+// colour block instead.
+export const toProductCard = ({ slug, product }) => {
+  const photos = product.photos || [];
+  const image = photos[0] || null;
+  return {
+    slug,
+    name: product.drink,
+    category: product.category,
+    description: product.shortDescription,
+    accent: product.accent,
+    image,
+    image60: null,
+    hoverImage: photos[2] || null,
+    sizes: product.sizes.map((size) => ({ ...size, image })),
+    blinkit: blinkitLinkFor(slug, product.name),
+  };
+};
 
 export async function getProductCards() {
   return (await getProducts()).map(toProductCard);
