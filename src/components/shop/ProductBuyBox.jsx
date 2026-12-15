@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useShop } from "@/components/shop/ShopProvider";
 import { HeartIcon, QuantityStepper } from "@/components/shop/ui";
-import { FREE_SHIPPING_FROM, formatPrice } from "@/lib/pricing";
+import { FREE_SHIPPING_FROM, formatPrice, isComingSoon } from "@/lib/pricing";
 import { saveBuyNow } from "@/lib/buyNow";
 
 // Quantity, "Add to cart", "Buy now" and wishlist on the product page.
@@ -20,6 +20,24 @@ export default function ProductBuyBox({ slug, name, option, fallbackImage }) {
       <p className="mt-[22px] font-sf-pro text-[15px] font-semibold text-white/80">
         Price coming soon.
       </p>
+    );
+  }
+
+  // Not on sale yet (e.g. 50ml): no quantity, cart or Buy now
+  if (isComingSoon(option.size)) {
+    return (
+      <div className="mt-[22px] w-full max-w-[605px] font-sf-pro">
+        <button
+          type="button"
+          disabled
+          className="h-[50px] w-full cursor-not-allowed border border-white/40 bg-white/10 text-[15px] font-bold uppercase tracking-wider text-white/80"
+        >
+          {option.size} coming soon
+        </button>
+        <p className="mt-[10px] text-[13px] text-white/75">
+          The {option.size} bottle isn&apos;t on sale yet. Pick another size to order now.
+        </p>
+      </div>
     );
   }
 

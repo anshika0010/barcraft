@@ -1,4 +1,4 @@
-import { MAX_QTY } from "@/lib/pricing";
+import { MAX_QTY, isComingSoon } from "@/lib/pricing";
 
 // "Buy now" keeps the chosen product for this tab only, separate from the cart,
 // so checking out one product doesn't pull in everything already in the cart.
@@ -18,7 +18,9 @@ export function saveBuyNow(item) {
 export function loadBuyNow() {
   try {
     const item = JSON.parse(window.sessionStorage.getItem(KEY) || "null");
-    return item?.slug && item.price > 0 ? { ...item, qty: clampQty(item.qty) } : null;
+    return item?.slug && item.price > 0 && !isComingSoon(item.size)
+      ? { ...item, qty: clampQty(item.qty) }
+      : null;
   } catch {
     return null;
   }

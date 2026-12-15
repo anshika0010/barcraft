@@ -50,3 +50,10 @@ export const SHIPPING_FEE = 79;
 
 export const shippingFor = (subtotal) =>
   subtotal === 0 || subtotal >= FREE_SHIPPING_FROM ? 0 : SHIPPING_FEE;
+
+// Sizes shown on the site but not on sale yet. They can't be added to the
+// cart or bought; cards show "Coming soon" instead. Remove a size from this
+// list when it goes on sale.
+const COMING_SOON_SIZES = ["50ml"];
+export const isComingSoon = (size = "") =>
+  COMING_SOON_SIZES.includes(String(size).replace(/\s+/g, "").toLowerCase());

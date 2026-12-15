@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useShop } from "@/components/shop/ShopProvider";
 import { HeartIcon, PriceTag } from "@/components/shop/ui";
+import { isComingSoon } from "@/lib/pricing";
 
 export default function WishlistView() {
   const { hydrated, wishlist, toggleWishlist, addToCart } = useShop();
@@ -64,14 +65,14 @@ export default function WishlistView() {
                 <div className="mt-3 flex gap-[7px]">
                   <button
                     type="button"
-                    disabled={!item.price || !item.size}
+                    disabled={!item.price || !item.size || isComingSoon(item.size)}
                     onClick={() => {
                       addToCart(item);
                       toggleWishlist(item);
                     }}
                     className="h-[38px] min-w-0 flex-1 cursor-pointer border border-white bg-white text-[12px] font-bold uppercase tracking-normal text-black sm:h-[42px] sm:text-[14px] sm:tracking-wider transition hover:bg-transparent hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                   >
-                    Move to cart
+                    {isComingSoon(item.size) ? "Coming soon" : "Move to cart"}
                   </button>
                   <button
                     type="button"

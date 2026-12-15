@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useMemo, useState, useSyncExternalStore } from "react";
 import CartDrawer from "@/components/shop/CartDrawer";
-import { MAX_QTY } from "@/lib/pricing";
+import { MAX_QTY, isComingSoon } from "@/lib/pricing";
 
 // Cart and wishlist live in the visitor's browser (localStorage), so they
 // survive page reloads without an account. Prices are copied in when an item
@@ -74,7 +74,9 @@ export const cartKey = (slug, size) => `${slug}:${size}`;
 const ShopContext = createContext(null);
 
 export default function ShopProvider({ children }) {
-  const cart = useSyncExternalStore(cartStore.subscribe, () => cartStore.get(), cartStore.getServer);
+  const storedCart = useSyncExternalStore(cartStore.subscribe, () => cartStore.get(), cartStore.getServer);
+  // Sizes that aren't on sale yet (e.g. 50ml) never count, even if saved earlier
+  const cart = useMemo(() => storedCart.filter((line) => !isComingSoon(line.size)), [storedCart]);
   const wishlist = useSyncExternalStore(
     wishlistStore.subscribe,
     () => wishlistStore.get(),
@@ -86,7 +88,7 @@ export default function ShopProvider({ children }) {
 
   // item: { slug, name, size, price, mrp, image }
   const addToCart = useCallback((item, qty = 1, { open = true } = {}) => {
-    if (!item?.slug || !item?.size || !item?.price) return;
+    if (!item?.slug || !item?.size || !item?.price || isComingSoon(item.size)) return;
     const key = cartKey(item.slug, item.size);
 
     cartStore.set((current) => {

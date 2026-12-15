@@ -5,6 +5,7 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import BlinkitButton from "@/components/shop/BlinkitButton";
+import ComingSoonOverlay from "@/components/shop/ComingSoonOverlay";
 import ProductCardActions from "@/components/shop/ProductCardActions";
 import { mergeCatalog } from "@/lib/catalog";
 const POUR_STEPS = [
@@ -197,9 +198,13 @@ function FlavorCard({ flavor, index }) {
       : flavor.hoverImage;
 
   return (
-    <article className="min-w-0">
+    // On desktop the card is as wide as its square photo (80% of the column),
+    // so the name, buttons and sizes never stick out past the image
+    <article className="relative min-w-0 lg:mx-auto lg:w-4/5">
+      {/* Phones: Blinkit button on the photo's top-right corner (larger screens show it by the name) */}
+      <BlinkitButton href={flavor.blinkit} className="absolute right-2 top-2 z-30 shadow-md sm:hidden" />
       {/* Card keeps its shape; the photo shrinks to fit inside it so the whole bottle shows */}
-      <div className="group relative aspect-square w-full overflow-hidden lg:aspect-[5/4]">
+      <div className="group relative aspect-square w-full overflow-hidden">
         <AnimatePresence mode="sync">
           {selectedImage ? (
             selectedHoverImage ? (
@@ -264,6 +269,8 @@ function FlavorCard({ flavor, index }) {
             <LabelArt flavor={flavor} index={index} />
           )}
         </AnimatePresence>
+        {/* 50ml isn't on sale yet */}
+        {selectedSize === "50ml" && <ComingSoonOverlay />}
 
       {/* this is newly added code  */}
       {/* Hover overlay */}
@@ -290,12 +297,14 @@ function FlavorCard({ flavor, index }) {
       </div>
 
       <div className="mt-3 sm:mt-4 lg:mt-5">
-        {/* Name on the left, Blinkit button (if sold there) on the right */}
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="line-clamp-2 min-h-[34px] min-w-0 flex-1 font-sf-pro text-[14px] font-semibold leading-[17px] text-white sm:line-clamp-1 sm:min-h-0 sm:text-[16px] sm:leading-[19px]">
+        {/* Name on the left, Blinkit button (if sold there) on the right.
+            Where the card is narrow (phones, and 1024-1279px) the button
+            drops under the name so the name isn't cut short. */}
+        <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:justify-between sm:gap-2 lg:flex-col lg:gap-1.5 xl:flex-row xl:gap-2">
+          <h3 className="line-clamp-2 min-h-[34px] w-full min-w-0 flex-1 font-sf-pro text-[14px] font-semibold leading-[17px] text-white sm:line-clamp-1 sm:min-h-0 sm:text-[16px] sm:leading-[19px]">
             BarCraft {flavor.name} Mixer
           </h3>
-          <BlinkitButton href={flavor.blinkit} />
+          <BlinkitButton href={flavor.blinkit} className="max-sm:hidden" />
         </div>
 
         <p className="mt-[6px] line-clamp-2 min-h-[32px] max-w-[430px] font-sf-pro text-[12px] font-normal leading-[16px] text-white/60 sm:min-h-[36px] sm:text-[14px] sm:leading-[18px]">

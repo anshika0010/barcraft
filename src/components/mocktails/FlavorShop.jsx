@@ -9,7 +9,7 @@ import BlinkitButton from "@/components/shop/BlinkitButton";
 import ComingSoonOverlay from "@/components/shop/ComingSoonOverlay";
 import { ActiveVibe, BUTTON, Chip, SectionHeading, Sticker, Wave } from "@/components/mocktails/bits";
 import { PROFILES_BY_MIXER, styleFor } from "@/lib/mocktails";
-import { formatPrice } from "@/lib/pricing";
+import { formatPrice, isComingSoon } from "@/lib/pricing";
 
 export default function FlavorShop({ mixers }) {
   // Selected by click/tap; hovering previews another flavour's colours on desktop
@@ -79,17 +79,23 @@ function ShopCard({ mixer, active, tilt, onSelect, onPreview }) {
     image: size.image || mixer.image,
   };
   const profiles = PROFILES_BY_MIXER[mixer.slug] || [];
+  const comingSoon = isComingSoon(size?.size);
 
   return (
     <li
       onMouseEnter={onPreview}
       onFocus={onPreview}
       onClickCapture={onSelect}
-      className={`flex min-w-0 flex-col rounded-[24px] border-[3px] border-[#1E1E24] bg-white p-2.5 transition-[rotate,translate,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[8px_8px_0_#1E1E24] sm:p-4 ${tilt} ${
+      className={`relative flex min-w-0 flex-col rounded-[24px] border-[3px] border-[#1E1E24] bg-white p-2.5 transition-[rotate,translate,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[8px_8px_0_#1E1E24] sm:p-4 ${tilt} ${
         active ? "shadow-[6px_6px_0_#1E1E24]" : "shadow-[3px_3px_0_#1E1E24]"
       }`}
       style={active ? { outline: `4px solid ${style.accent}`, outlineOffset: "3px" } : undefined}
     >
+      {/* Phones: Blinkit button on the photo's top-right corner (larger screens show it by the name) */}
+      <BlinkitButton
+        href={mixer.blinkit}
+        className="absolute right-4 top-4 z-30 border-2 border-[#1E1E24] text-[#1E1E24] sm:hidden"
+      />
       <Link
         href={`/mixers/${mixer.slug}`}
         className="relative block aspect-square overflow-hidden rounded-[18px] border-[3px] border-[#1E1E24]"
@@ -116,7 +122,7 @@ function ShopCard({ mixer, active, tilt, onSelect, onPreview }) {
           <Link href={`/mixers/${mixer.slug}`} className="min-w-0 break-words font-movault text-[26px] uppercase leading-[0.9] tracking-normal sm:tracking-[0.06em] hover:underline min-[400px]:text-[30px] sm:text-[44px] lg:text-[48px]">
             {mixer.name}
           </Link>
-          <BlinkitButton href={mixer.blinkit} className="border-2 border-[#1E1E24] text-[#1E1E24] sm:mt-0.5 lg:mt-0 xl:mt-0.5" />
+          <BlinkitButton href={mixer.blinkit} className="border-2 border-[#1E1E24] text-[#1E1E24] max-sm:hidden sm:mt-0.5 lg:mt-0 xl:mt-0.5" />
         </div>
         {profiles.length > 0 && (
           <div className="mt-2 hidden flex-wrap gap-1 sm:flex">
@@ -153,14 +159,20 @@ function ShopCard({ mixer, active, tilt, onSelect, onPreview }) {
         <div className="flex gap-1.5 sm:gap-2">
           <button
             type="button"
-            disabled={!size?.price}
+            disabled={!size?.price || comingSoon}
             onClick={() => addToCart(item)}
             className={`${BUTTON} min-w-0 flex-1 whitespace-nowrap px-1 py-2 text-[12px]! tracking-normal! min-[400px]:text-[13px]! sm:px-4 sm:text-[16px]! sm:tracking-wide!`}
             style={{ backgroundColor: style.accent, color: style.onAccent }}
           >
-            {/* Very small phones only have room for "Add" */}
-            <span className="max-[379px]:hidden">Add to cart</span>
-            <span className="min-[380px]:hidden">Add</span>
+            {comingSoon ? (
+              "Coming soon"
+            ) : (
+              <>
+                {/* Very small phones only have room for "Add" */}
+                <span className="max-[379px]:hidden">Add to cart</span>
+                <span className="min-[380px]:hidden">Add</span>
+              </>
+            )}
           </button>
           <button
             type="button"

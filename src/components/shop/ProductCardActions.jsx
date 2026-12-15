@@ -2,6 +2,7 @@
 
 import { useShop } from "@/components/shop/ShopProvider";
 import { HeartIcon, PriceTag } from "@/components/shop/ui";
+import { isComingSoon } from "@/lib/pricing";
 
 // Price, size buttons, "Add to cart" and wishlist heart under a product card.
 // `product` is a product card from the API (slug, name, image, sizes[]).
@@ -13,6 +14,7 @@ export default function ProductCardActions({ product, selectedSize, onSizeChange
   const name = `BarCraft ${product.name} Mixer`;
 
   if (!current) return null;
+  const comingSoon = isComingSoon(current.size);
 
   return (
     <div className="mt-[13px]">
@@ -39,7 +41,7 @@ export default function ProductCardActions({ product, selectedSize, onSizeChange
       <div className="mt-[10px] flex gap-[6px] sm:gap-[7px]">
         <button
           type="button"
-          disabled={!current.price}
+          disabled={!current.price || comingSoon}
           onClick={() =>
             addToCart({
               slug: product.slug,
@@ -52,7 +54,7 @@ export default function ProductCardActions({ product, selectedSize, onSizeChange
           }
           className="h-[38px] min-w-0 flex-1 cursor-pointer border border-white bg-white font-sf-pro text-[12px] font-bold uppercase tracking-normal text-black sm:h-[42px] sm:text-[14px] sm:tracking-wider transition hover:bg-transparent hover:text-white disabled:cursor-not-allowed disabled:opacity-40 sm:max-w-[233px]"
         >
-          Add to cart
+          {comingSoon ? "Coming soon" : "Add to cart"}
         </button>
 
         <button

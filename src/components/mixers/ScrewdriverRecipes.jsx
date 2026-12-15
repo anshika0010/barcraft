@@ -19,16 +19,16 @@ export default function MixerRecipes({ data }) {
         overflow-hidden
         bg-black
         px-[72px]
-        pb-[100px]
+        pb-[10px]
         pt-[105px]
 
         max-[1100px]:px-10
 
         max-[900px]:px-6
-        max-[900px]:pt-[95px]
+        max-[900px]:pt-[5px]
 
         max-[640px]:px-5
-        max-[640px]:pt-[85px]
+        max-[640px]:pt-[0px]
       "
     >
       {/* =====================================================
@@ -354,14 +354,15 @@ const accent2 =  data.accent2 ;
               RECIPE NAME
           ================================================== */}
 
+          {/* Centred inside the yellow wave, with space above it */}
           <h3
             className="
               relative
               z-10
+              pt-[10px]
+              text-center
               font-movault
               text-[50px]
-               bottom-[18px]
-            left-[50px]
               uppercase
               leading-[0.85]
               text-black
@@ -369,6 +370,7 @@ const accent2 =  data.accent2 ;
 
               max-[1100px]:text-[29px]
 
+              max-[640px]:pt-[8px]
               max-[640px]:text-[34px]
             "
           >
@@ -383,7 +385,7 @@ const accent2 =  data.accent2 ;
             className="
               relative
               z-10
-              mt-[58px]
+              mt-[44px]
             "
           >
             <h4
