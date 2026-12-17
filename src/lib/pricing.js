@@ -2,7 +2,7 @@
 // variant. Once the API has a price for a size, that price is used instead.
 // PLACEHOLDER VALUES: replace with the real prices before going live.
 export const FALLBACK_PRICES = {
-  "550ml": { price: 999, mrp: 999 },
+  "550ml": { price: 599, mrp: 999 }, // ₹599 sale price, ₹999 MRP shown struck through
   "50ml": { price: 119, mrp: 199},
 };
 

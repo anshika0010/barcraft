@@ -1,4 +1,5 @@
 import { getImageProps } from "next/image";
+import HeroSlider from "@/components/home/HeroSlider";
 
 // Desktop shows the wide banner with the text over it; phones and tablets get the
 // tall banner with the text below it, so it doesn't cover the bottle and glass.
@@ -54,10 +55,15 @@ function HeroBanner() {
   );
 }
 
+// `banners` come from the admin's banner API (src/lib/banners.js) and are shown
+// as an image-only slider. Without any (API down or none active) the built-in
+// banner below is shown instead.
 // Phones/tablets: a one-column grid where the heading shares the banner's cell
 // (sitting on its bottom edge) and the paragraph gets the row below.
 // Desktop: the banner fills the section and both texts sit over it on the left.
-export default function Hero() {
+export default function Hero({ banners = [] }) {
+  if (banners.length) return <HeroSlider banners={banners} />;
+
   return (
     <section className="relative grid w-full grid-cols-1 overflow-hidden bg-black lg:block lg:aspect-[16/9]">
       {/* Background */}

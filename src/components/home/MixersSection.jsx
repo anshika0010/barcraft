@@ -102,7 +102,9 @@ function MixerCard({ flavor, index }) {
                   alt=""
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                  className="object-contain opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                  // Fills the card even when the photo isn't square (e.g. Appletini's);
+                  // kept to the top so the "Just 25ml" badge stays in view
+                  className="object-cover object-top opacity-0 transition-opacity duration-500 group-hover:opacity-100"
                 />
               </motion.div>
             ) : (

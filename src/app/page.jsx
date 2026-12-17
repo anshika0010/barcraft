@@ -10,6 +10,7 @@ import FAQs from "../components/home/FAQs";
 import Footer from "../components/home/Footer";
 import { buildMetadata, LOGO_IMAGE } from "@/lib/seo";
 import { getProductCards } from "@/lib/products";
+import { getHomeBanners } from "@/lib/banners";
 
 export const revalidate = 60;
 
@@ -25,12 +26,12 @@ export const metadata = buildMetadata({
 });
 
 export default async function Home() {
-  const products = await getProductCards();
+  const [products, banners] = await Promise.all([getProductCards(), getHomeBanners()]);
 
   return (
     <main className="bg-black">
       <Navbar />
-      <Hero />
+      <Hero banners={banners} />
       <MixersSection products={products} />
        <CraftedToElevate />
       <HowToMix />
