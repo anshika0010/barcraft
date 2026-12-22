@@ -3,7 +3,8 @@ import Image from "next/image";
 // count: how many recipes are live (from the API), or null if it couldn't be reached
 export default function RecipesHero({ count = null }) {
   return (
-    <section className="relative min-h-screen w-full overflow-hidden bg-black">
+    // Phones (up to 640px): 70% of the screen height; larger screens: full screen
+    <section className="relative min-h-screen w-full overflow-hidden bg-black max-[640px]:min-h-[70svh]">
 
       {/* =====================================================
           HERO BACKGROUND
@@ -63,6 +64,7 @@ export default function RecipesHero({ count = null }) {
           z-10
           flex
           min-h-screen
+          max-[640px]:min-h-[70svh]
           items-end
           px-[32px]
           pb-[30px]
@@ -95,7 +97,7 @@ export default function RecipesHero({ count = null }) {
               text-[106px]
               uppercase
               leading-[0.82]
-              tracking-[-1.5px]
+              tracking-[1px]
               text-[#FFD400]
 
               xl:text-[115px]
@@ -106,7 +108,7 @@ export default function RecipesHero({ count = null }) {
 
               max-[640px]:text-[60px]
 
-              max-[480px]:text-[50px]
+              max-[480px]:text-[60px]
             "
           >
             CRAFT YOUR
@@ -135,7 +137,7 @@ export default function RecipesHero({ count = null }) {
               max-[640px]:text-[17px]
             "
           >
-            {count ? `${count} recipes` : "Recipes"} for BarCraft mixers. Precision in every pour.
+            {count ? `${count} recipes` : "Recipes"} for BarCraft mixers. Precision in every pour.{" "}
             <br className="max-[500px]:hidden" />
             Pleasure in every sip.
           </p>

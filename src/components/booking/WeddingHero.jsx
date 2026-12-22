@@ -113,7 +113,7 @@ export default function WeddingHero() {
               
               uppercase
               leading-[0.82]
-              tracking-[-1px]
+              tracking-[1px]
               text-[#FFD400]
 
               xl:text-[84px]

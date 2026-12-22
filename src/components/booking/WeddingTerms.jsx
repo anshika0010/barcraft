@@ -45,7 +45,7 @@ export default function WeddingTerms() {
               text-[92px]
               uppercase
               leading-[0.82]
-              tracking-[-1px]
+              tracking-[1px]
               text-black
 
               xl:text-[100px]

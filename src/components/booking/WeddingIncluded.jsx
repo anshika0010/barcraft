@@ -40,7 +40,7 @@ export default function WeddingIncluded() {
             text-[84px]
             uppercase
             leading-[0.82]
-            tracking-[-1px]
+            tracking-[1px]
             text-[#FFD400]
 
             xl:text-[92px]
@@ -106,7 +106,7 @@ export default function WeddingIncluded() {
                 text-[64px]
                 uppercase
                 leading-[0.82]
-                tracking-[-1px]
+                tracking-[1px]
                 text-black
 
                 xl:text-[70px]
@@ -213,7 +213,7 @@ export default function WeddingIncluded() {
                 text-[64px]
                 uppercase
                 leading-[0.82]
-                tracking-[-1px]
+                tracking-[1px]
                 text-[#FFD400]
 
                 xl:text-[70px]

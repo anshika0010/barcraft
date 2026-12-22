@@ -37,7 +37,7 @@ export default function MoreMixers({ data }) {
             text-[92px]
             uppercase
             leading-[0.84]
-            tracking-[-1px]
+            tracking-[1px]
             text-[#FF7504]
 
             xl:text-[98px]

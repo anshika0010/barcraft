@@ -47,7 +47,7 @@ export default function WeddingAddOns() {
             text-[88px]
             uppercase
             leading-[0.82]
-            tracking-[-1px]
+            tracking-[1px]
             text-black
 
             xl:text-[96px]

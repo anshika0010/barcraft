@@ -110,7 +110,7 @@ export default function BlogDetail({ post }) {
               text-[100px]
               uppercase
               leading-[0.82]
-              tracking-[-1px]
+              tracking-[1px]
               text-[#FFD400]
 
               xl:text-[110px]

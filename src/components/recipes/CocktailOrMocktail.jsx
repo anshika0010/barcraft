@@ -72,7 +72,7 @@ export default function CocktailOrMocktail({
               text-[92px]
               uppercase
               leading-[0.82]
-              tracking-[-1px]
+              tracking-[1px]
               text-white
               xl:text-[100px]
               lg:text-[88px]
@@ -231,13 +231,13 @@ function RecipeOption({ option, count, isActive, onClick }) {
           text-[64px]
           uppercase
           leading-[0.82]
-          tracking-[-1px]
+          tracking-[1px]
           xl:text-[72px]
           lg:text-[61px]
           md:text-[53px]
           max-[640px]:mt-[26px]
           max-[640px]:text-[58px]
-          max-[430px]:text-[48px]
+          max-[430px]:text-[55px]
 
           ${
             isActive
