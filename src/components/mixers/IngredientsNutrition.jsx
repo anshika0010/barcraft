@@ -16,7 +16,8 @@ export default function IngredientsNutrition({ data }) {
 
   return (
     <>
-      <section className="relative w-full overflow-hidden bg-black text-white">
+      {/* Same width and side padding as the rest of the product page (1380px, 28px) */}
+      <section className="relative w-full overflow-hidden bg-black px-4 text-white sm:px-6 lg:px-[28px]">
         {/* =====================================================
             TOP PRODUCT / NUTRITION AREA
         ====================================================== */}
@@ -26,17 +27,14 @@ export default function IngredientsNutrition({ data }) {
             mx-auto
             grid
             w-full
-            max-w-[1440px]
+            max-w-[1380px]
             grid-cols-[1fr_0.95fr]
             gap-[40px]
-            px-[84px]
             pt-[30px]
 
             max-[1100px]:grid-cols-[1fr_0.8fr]
-            max-[1100px]:px-[50px]
 
             max-[800px]:grid-cols-1
-            max-[800px]:px-6
             max-[800px]:pt-[80px]
           "
         >
@@ -60,7 +58,7 @@ export default function IngredientsNutrition({ data }) {
 
                 max-[800px]:text-[62px]
 
-                max-[500px]:text-[48px]
+                max-[500px]:text-[52px]
               "
             >
               INGREDIENTS
@@ -119,14 +117,14 @@ export default function IngredientsNutrition({ data }) {
                   >
                     <span
                       className="
-                        font-movault
-                        text-[40px]
+                        font-sf-pro
+                        text-[25px]
                         uppercase
                         leading-none
                         text-white
                         tracking-wide
-                        max-[1100px]:text-[30px]
-                        max-[500px]:text-[23px]
+                        max-[1100px]:text-[20px]
+                        max-[500px]:text-[20px]
                       "
                     >
                       {label}
@@ -148,13 +146,13 @@ export default function IngredientsNutrition({ data }) {
                   >
                     <span
                       className="
-                        font-movault
-                        text-[40px]
+                        font-sf-pro
+                        text-[25px]
                         uppercase
                         leading-none
                         text-white
                         max-[1100px]:text-[26px]
-                        max-[500px]:text-[23px]
+                        max-[500px]:text-[20px]
                       "
                     >
                       {value}
@@ -184,12 +182,9 @@ export default function IngredientsNutrition({ data }) {
           className="
             mx-auto
             w-full
-            max-w-[1440px]
-            px-[84px]
+            max-w-[1380px]
             pb-8
-            max-[1100px]:px-[50px]
             max-[800px]:pb-6
-            max-[800px]:px-6
           "
         >
           <div>

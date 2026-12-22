@@ -103,14 +103,14 @@ export default function ProductHero({ data }) {
               <div style={{ background: accent }} className="mb-[16px] inline-flex items-center px-[12px] py-[6px]">
                 <span
                   style={{ color: accent2 }}
-                  className="font-movault text-[18px] uppercase leading-none tracking-wide md:text-[22px]"
+                  className="font-movault text-[25px] uppercase leading-none tracking-wide md:text-[35px]"
                 >
                   {product.badge}
                 </span>
               </div>
             )}
 
-            <h1 className="font-movault text-[44px] uppercase leading-[0.86] tracking-wide text-white sm:text-[56px] xl:text-[68px]">
+            <h1 className="font-movault text-[44px] uppercase leading-[0.86] tracking-wide text-white sm:text-[56px] xl:text-[75px]">
               {product.name}
             </h1>
 
@@ -197,7 +197,7 @@ export default function ProductHero({ data }) {
                         aria-expanded={isOpen}
                         className="flex w-full items-center justify-between px-[13px] py-[10px] text-left"
                       >
-                        <span className="font-movault text-[26px] uppercase leading-none tracking-wide text-white max-[640px]:text-[22px]">
+                        <span className="font-sf-pro text-[20px] uppercase leading-none  text-white max-[640px]:text-[20px]">
                           {item.title}
                         </span>
                         <span className="font-sf-pro text-[28px] font-light leading-none text-white" aria-hidden="true">

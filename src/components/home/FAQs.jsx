@@ -30,7 +30,7 @@ export default function FAQs({
         className="
           text-center
           font-movault
-          text-[38px]
+          text-[50px]
           font-normal
           uppercase
           leading-[0.9]

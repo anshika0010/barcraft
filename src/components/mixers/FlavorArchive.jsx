@@ -38,7 +38,8 @@ export default function FlavorArchive({ products = [] }) {
 
 function ArchiveHero({ collections }) {
   return (
-    <section className="relative min-h-[100svh] w-full overflow-hidden bg-black">
+    // Phones: 55% of the screen height; tablets and desktop: full screen as before
+    <section className="relative min-h-[85svh] w-full overflow-hidden bg-black md:min-h-[100svh]">
       <Image
         src="/mixers/mixers.webp"
         alt="BarCraft cocktails on the bar"
@@ -54,9 +55,10 @@ function ArchiveHero({ collections }) {
       <div
         className="
           relative z-10
-          flex min-h-[100svh] flex-col justify-center
-          px-4 pb-16 pt-[110px]
+          flex min-h-[55svh] flex-col justify-center
+          px-4 pb-8 pt-[325px]
           sm:px-6
+          md:min-h-[100svh] md:pb-16 md:pt-[110px]
           lg:px-[28px] lg:pt-[130px]
         "
       >
@@ -117,28 +119,31 @@ function CollectionSection({ collection, number }) {
   return (
     <section
       id={collection.id}
-      className="w-full scroll-mt-[64px] bg-black px-4 py-[60px] sm:px-6 md:scroll-mt-[86px] md:py-[80px] lg:px-[28px] lg:py-[100px]"
+      className="w-full scroll-mt-[64px] bg-black px-4 py-[6px] sm:px-6 md:scroll-mt-[86px] md:py-[80px] lg:px-[28px] lg:py-[100px]"
     >
-      {/* Banner */}
-      <div
-        className="
-          relative w-full overflow-hidden
-          rounded-[28px]
-          aspect-[4/5] sm:aspect-[16/9] lg:aspect-[21/8]
-          md:rounded-[55px]
-        "
-      >
-        <Image
-          src={collection.banner}
-          alt=""
-          fill
-          sizes="100vw"
-          className="object-contain"
-          style={{ objectPosition: collection.bannerPosition ?? "center" }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/10" />
+      {/* Banner. Phones: the box is the image's own 16:9 shape (no empty space
+          above or below it) and the text sits underneath. From sm up the text
+          sits over the image as before. */}
+      <div className="relative w-full">
+        <div
+          className="
+            relative w-full overflow-hidden
+            rounded-[20px]
+            aspect-[16/9] sm:aspect-[10/9] lg:aspect-[21/8]
+            sm:rounded-[28px] md:rounded-[55px]
+          "
+        >
+          <Image
+            src={collection.banner}
+            alt=""
+            fill
+            sizes="100vw"
+            className="object-contain"
+            style={{ objectPosition: collection.bannerPosition ?? "center" }}
+          />
+        </div>
 
-        <div className="absolute inset-x-0 bottom-0 p-5 sm:p-8 lg:p-[48px]">
+        <div className="pt-4 sm:absolute sm:inset-x-0 sm:bottom-0 sm:p-8 lg:p-[48px]">
           <span className="font-sf-pro text-[13px] font-bold uppercase tracking-[0.2em] text-white/65">
             Collection {String(number).padStart(2, "0")}
           </span>

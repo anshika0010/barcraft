@@ -26,12 +26,14 @@ export default function HowToMake({ data }) {
   const lgColumns = Math.min(steps.length, MAX_LG_COLUMNS) || 1;
 
   return (
-    <section className="w-full overflow-hidden bg-black px-4 py-[50px] text-white sm:px-6 sm:py-[65px] md:px-8 lg:px-[34px] lg:py-[90px]">
+    <section className="w-full overflow-hidden bg-black px-4 py-[50px] text-white sm:px-6 sm:py-[65px] lg:px-[28px] lg:py-[90px]">
+      {/* Heading and steps share the product page's 1380px column */}
+      <div className="mx-auto max-w-[1380px]">
 
       {/* =====================================================
           HEADING
       ====================================================== */}
-      <div className="max-w-[650px]">
+      <div>
         <h2
           style={{ color: accent }} // 🛠️ Safely handles runtime colors
           className="
@@ -39,7 +41,7 @@ export default function HowToMake({ data }) {
             text-[42px]
             uppercase
             leading-[0.84]
-            tracking-[-1px]
+            tracking-[1px]
             break-words
 
             min-[420px]:text-[50px]
@@ -53,8 +55,8 @@ export default function HowToMake({ data }) {
             xl:text-[100px]
           "
         >
-          HOW TO MAKE A          
-          {drinkName}
+          HOW TO MAKE A  {drinkName}
+         
         </h2>
 
         <p
@@ -233,6 +235,7 @@ export default function HowToMake({ data }) {
         })}
       </div>
 
+      </div>
     </section>
   );
 }

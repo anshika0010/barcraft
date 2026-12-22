@@ -6,13 +6,16 @@ import { useRef, useState } from "react";
 // Product photos: a large main image with arrows (and swipe on touch screens)
 // plus thumbnails, which sit in a column on the left from `lg` up and in a row
 // underneath on smaller screens.
-// Photos are always shown whole (object-contain), so a bottle is never cut off
-// at the top or bottom, whatever shape the photo is. The main image is sized
-// to the screen height: on desktop it fits below the header, on tablets it
-// takes about 60% of the screen so the product details start on the first view.
+// The main box takes the shape of the photo on show (square for most, 4:5 for
+// a portrait one), so there's never empty space above or below the photo. Its
+// height is capped by the screen: on desktop it fits below the header, on
+// tablets it takes about 60% of the screen so the product details start on the
+// first view.
 // images: [{ src, alt }]
 export default function ProductGallery({ images }) {
   const [active, setActive] = useState(0);
+  // width / height of each photo, read when it loads (most product photos are square)
+  const [ratios, setRatios] = useState({});
   const touchStart = useRef(null);
 
   if (!images.length) return null;
@@ -20,6 +23,7 @@ export default function ProductGallery({ images }) {
   const count = images.length;
   const go = (index) => setActive((index + count) % count);
   const current = images[active] ?? images[0];
+  const ratio = ratios[current.src] || 1;
 
   const onTouchStart = (event) => {
     touchStart.current = event.touches[0].clientX;
@@ -34,8 +38,11 @@ export default function ProductGallery({ images }) {
   return (
     <div className="flex flex-col gap-3 lg:flex-row-reverse lg:justify-end lg:gap-4">
       {/* MAIN IMAGE */}
+      {/* Desktop: never wider than the column minus the thumbnail strip (84px + 16px gap),
+          so tall screens can't push the photo into the product details */}
       <div
-        className="relative aspect-[4/5] w-full shrink-0 overflow-hidden bg-[#111] md:w-[min(100%,calc(60svh*0.8))] md:self-center lg:w-[min(100%,calc((100svh-176px)*0.8))] lg:self-start"
+        style={{ aspectRatio: ratio, "--ratio": ratio }}
+        className="relative w-full shrink-0 overflow-hidden bg-[#111] md:w-[min(100%,calc(60svh*var(--ratio)))] md:self-center lg:w-[min(calc(100%-100px),calc((100svh-176px)*var(--ratio)))] lg:self-start"
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
         role="region"
@@ -51,6 +58,10 @@ export default function ProductGallery({ images }) {
             sizes="(max-width: 768px) 100vw, (max-width: 1024px) 60vw, 50vw"
             loading={index === 0 ? "eager" : "lazy"}
             fetchPriority={index === 0 ? "high" : undefined}
+            onLoad={(event) => {
+              const { naturalWidth: width, naturalHeight: height } = event.currentTarget;
+              if (width && height) setRatios((current) => ({ ...current, [image.src]: width / height }));
+            }}
             aria-hidden={index !== active}
             className={`object-contain transition-opacity duration-300 ${
               index === active ? "opacity-100" : "opacity-0"
@@ -80,7 +91,7 @@ export default function ProductGallery({ images }) {
                 onClick={() => setActive(index)}
                 aria-label={`Show image ${index + 1} of ${count}`}
                 aria-current={index === active}
-                className={`relative block h-[84px] w-[68px] overflow-hidden border-2 bg-[#111] transition lg:h-[104px] lg:w-[84px] ${
+                className={`relative block h-[68px] w-[68px] overflow-hidden border-2 bg-[#111] transition lg:h-[84px] lg:w-[84px] ${
                   index === active ? "border-brand-yellow" : "border-transparent opacity-60 hover:opacity-100"
                 }`}
               >

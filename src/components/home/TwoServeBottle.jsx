@@ -144,11 +144,13 @@ export default function TwoServeBottle() {
             for sharing.
           </p>
 
+          {/* Desktop only (1024px and up); hidden on phones and tablets */}
           <Link
             href="/mixers"
             className="
+    hidden
+    lg:inline-flex
     mt-[18px]
-    inline-flex
     h-[32px]
     min-w-[88px]
     items-center

@@ -7,7 +7,7 @@
 @font-face {
   font-family: "Movault";
   src: url("/fonts/Movault-Regular.otf") format("opentype");
-  font-weight: 400;
+  font-weight: 300;
   font-style: normal;
   font-display: swap;
 }
@@ -16,7 +16,7 @@
   font-family: "SF Pro Display";
   src: url("/fonts/sf-pro-display/SFPRODISPLAYREGULAR.OTF")
     format("opentype");
-  font-weight: 400;
+  font-weight: 300;
   font-style: normal;
   font-display: swap;
 }
@@ -25,7 +25,7 @@
   font-family: "SF Pro Display";
   src: url("/fonts/sf-pro-display/SFPRODISPLAYMEDIUM.OTF")
     format("opentype");
-  font-weight: 500;
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
@@ -34,7 +34,7 @@
   font-family: "SF Pro Display";
   src: url("/fonts/sf-pro-display/SFPRODISPLAYBOLD.OTF")
     format("opentype");
-  font-weight: 700;
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
 }

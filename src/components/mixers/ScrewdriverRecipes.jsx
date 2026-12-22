@@ -18,19 +18,19 @@ export default function MixerRecipes({ data }) {
         w-full
         overflow-hidden
         bg-black
-        px-[72px]
+        px-4
         pb-[10px]
         pt-[105px]
+        sm:px-6
+        lg:px-[28px]
 
-        max-[1100px]:px-10
-
-        max-[900px]:px-6
         max-[900px]:pt-[5px]
 
-        max-[640px]:px-5
         max-[640px]:pt-[0px]
       "
     >
+      {/* Same width and side padding as the rest of the product page (1380px, 28px) */}
+      <div className="mx-auto max-w-[1380px]">
       {/* =====================================================
           HEADING
       ====================================================== */}
@@ -42,7 +42,7 @@ export default function MixerRecipes({ data }) {
             text-[92px]
             uppercase
             leading-[0.82]
-            tracking-[-1px]
+            tracking-[1px]
             
 
             xl:text-[98px]
@@ -67,6 +67,7 @@ export default function MixerRecipes({ data }) {
             text-[20px]
             font-normal
             leading-[1.25]
+           
             text-white
 
             max-[640px]:mt-[20px]
@@ -102,6 +103,7 @@ export default function MixerRecipes({ data }) {
             data={data.product}
           />
         ))}
+      </div>
       </div>
     </section>
   );
@@ -261,15 +263,15 @@ const accent2 =  data.accent2 ;
             bottom-[18px]
             left-[50px]
             z-10
-            font-movault
-            text-[45px]
+            font-sf-pro
+            text-[25px]
             uppercase
             leading-[0.9]
             text-black
 
             max-[1100px]:text-[32px]
-            tracking-wide
-            max-[640px]:text-[30px]
+            
+            max-[640px]:text-[20px]
           "
         >
           {recipe.name}
@@ -361,8 +363,8 @@ const accent2 =  data.accent2 ;
               z-10
               pt-[10px]
               text-center
-              font-movault
-              text-[50px]
+              font-sf-pro
+              text-[25px]
               uppercase
               leading-[0.85]
               text-black
@@ -371,7 +373,7 @@ const accent2 =  data.accent2 ;
               max-[1100px]:text-[29px]
 
               max-[640px]:pt-[8px]
-              max-[640px]:text-[34px]
+              max-[640px]:text-[20px]
             "
           >
             {recipe.name}
@@ -390,18 +392,19 @@ const accent2 =  data.accent2 ;
           >
             <h4
               className="
-                font-movault
-                text-[38px]
+                font-sf-pro
+                text-[25px]
                 uppercase
                 leading-none
                 text-white
 
                 max-[1100px]:text-[33px]
 
-                max-[640px]:text-[37px]
+                max-[640px]:text-[16px]
+                pt-3px
               "
             >
-              INGREDIENTS
+              INGREDIENTS:
             </h4>
 
             {/* Recipe metadata */}
