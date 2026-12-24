@@ -33,9 +33,12 @@ export default function MocktailLanding({ mocktails, mixers }) {
     <main className="overflow-x-clip bg-white">
       <PourHero />
       {mocktails.length > 0 && (
+        <MoodMatcher mocktails={mocktails} onViewRecipe={viewRecipe} onOpenHack={setOpenHack} />
+      )}
+      {/* The shop shows even before any mocktail recipes are added in the admin */}
+      {mixers.length > 0 && <FlavorShop mixers={mixers} />}
+      {mocktails.length > 0 && (
         <>
-          <MoodMatcher mocktails={mocktails} onViewRecipe={viewRecipe} onOpenHack={setOpenHack} />
-          {mixers.length > 0 && <FlavorShop mixers={mixers} />}
           <RecipeClub
             mocktails={mocktails}
             mixers={mixers}

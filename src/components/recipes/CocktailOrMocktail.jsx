@@ -5,7 +5,6 @@ import { ALL_PRODUCTS } from "@/components/recipes/AllRecipes";
 const OPTIONS = [
   {
     id: "cocktail",
-    category: "Coctail-Mixers",
     title: "COCKTAIL RECIPES",
     description:
       "Pick a mixer, add your favourite spirit and finish with chilled soda.",
@@ -16,7 +15,6 @@ const OPTIONS = [
   },
   {
     id: "mocktail",
-    category: "Mocktail-Flavors",
     title: "MOCKTAIL RECIPES",
     description:
       "No spirit needed. Ice, 25ml of mixer and chilled soda is all it takes.",
@@ -27,8 +25,10 @@ const OPTIONS = [
   },
 ];
 
-const sameName = (a = "", b = "") =>
-  a.trim().toLowerCase() === b.trim().toLowerCase();
+// Recipe categories from the admin: "Mocktail…" or "Cocktail…" in any spelling
+// ("Mocktail-Flavors", "Mocktail Flavours", "Coctail-Mixers", "Cocktail Mixers")
+const inOption = (category = "", option) =>
+  option.id === "mocktail" ? /mocktail/i.test(category) : /\bcoc?k?tail/i.test(category);
 
 export default function CocktailOrMocktail({
   recipes,
@@ -126,7 +126,7 @@ export default function CocktailOrMocktail({
         >
           {OPTIONS.map((option) => {
             const matching = allRecipes.filter((recipe) =>
-              sameName(recipe.product, option.category)
+              inOption(recipe.product, option)
             );
             // Use the exact spelling from the API so it matches the dropdown
             const product = matching[0]?.product;

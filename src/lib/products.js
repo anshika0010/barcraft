@@ -1,12 +1,11 @@
-import { apiUrl, productsApiUrl } from "@/lib/api";
+import { productsApiUrl } from "@/lib/api";
+import { fetchAllRecipes } from "@/lib/recipes";
 import { slugify } from "@/lib/slugify";
 import { isRemovedSize, resolvePrice } from "@/lib/pricing";
 import { photosFor } from "@/lib/productPhotos";
 import { blinkitLinkFor } from "@/lib/retailers";
 
 const PRODUCTS_API = productsApiUrl("products?limit=100");
-// The products API doesn't link recipes to products, so they are matched from here
-const RECIPES_API = apiUrl("recipe?limit=100");
 
 // Same on every label, so it isn't stored per product in the admin
 const SERVE_ML = 25;
@@ -66,7 +65,7 @@ function toRecipe(recipe) {
   const steps = (recipe.makingstep || []).map(text).filter(Boolean);
 
   return {
-    id: recipe._id,
+    id: recipe.id ?? recipe._id,
     name: text(recipe.name),
     slug: recipe.slug,
     image: recipe.image,
@@ -235,10 +234,8 @@ function normalizeProduct(product, allRecipes = []) {
 // Recipes for matching to products; [] if the recipe API is down (pages still render)
 async function getRawRecipes() {
   try {
-    const response = await fetch(RECIPES_API, { next: { revalidate: 60 } });
-    if (!response.ok) return [];
-    const data = await response.json();
-    return Array.isArray(data.recipes) ? data.recipes : [];
+    // The products API doesn't link recipes to products, so they are matched by ingredients
+    return await fetchAllRecipes();
   } catch (error) {
     console.error("RECIPES API ERROR:", error);
     return [];

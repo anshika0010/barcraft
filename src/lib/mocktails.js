@@ -257,10 +257,13 @@ export async function getMocktailPageData() {
     .filter(Boolean)
     .sort((a, b) => orderOf(a.mixerSlug) - orderOf(b.mixerSlug));
 
-  // Mixers with at least one zero-proof recipe, plus Cuba Libre
+  // Mixers with at least one zero-proof recipe, plus Cuba Libre. With no
+  // mocktail recipes in the admin yet, every mixer, so the shop isn't empty.
   const mocktailMixers = new Set(mocktails.map((item) => item.mixerSlug));
   const mixers = products
-    .filter((product) => mocktailMixers.has(product.slug) || isShopExtra(product.slug))
+    .filter(
+      (product) => !mocktails.length || mocktailMixers.has(product.slug) || isShopExtra(product.slug)
+    )
     // Mixers also sold on Blinkit come first, then the usual order
     .sort(
       (a, b) =>
