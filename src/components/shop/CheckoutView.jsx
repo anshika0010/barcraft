@@ -2,19 +2,35 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { cloneElement, useState } from "react";
+import { cloneElement, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { useShop } from "@/components/shop/ShopProvider";
 import { QuantityStepper, WhatsAppIcon } from "@/components/shop/ui";
-import { FREE_SHIPPING_FROM, formatPrice, shippingFor } from "@/lib/pricing";
-import { WHATSAPP_DISPLAY, orderMessage, whatsappLink } from "@/lib/whatsapp";
-import { clampQty, loadBuyNow, saveBuyNow } from "@/lib/buyNow";
+import { COD_ADVANCE_PERCENT, COD_FEE, formatPrice, orderTotals } from "@/lib/pricing";
+import { orderMessage, whatsappLink } from "@/lib/whatsapp";
+import { clampQty, clearBuyNow, loadBuyNow, saveBuyNow } from "@/lib/buyNow";
+import {
+  createAddress,
+  getAddresses,
+  resolveLines,
+  startBuyNowPayment,
+  startCartPayment,
+  syncServerCart,
+  verifyPayment,
+} from "@/lib/store";
+import { payWithRazorpay } from "@/lib/razorpay";
 
-// Two steps: delivery details, then review. Online payment isn't set up yet,
-// so the order is sent to us on WhatsApp with the items and address filled in.
+// Checkout on the store backend. The customer must be signed in (orders
+// belong to an account). Two steps:
+//   1. Delivery address: pick a saved address or add a new one (/api/address)
+//   2. Payment: pay online, or cash on delivery with a small advance paid online.
+//      The cart is copied to the backend, the backend creates the order and a
+//      Razorpay order, Razorpay takes the payment, and the backend verifies it.
 // "Buy now" on a product page opens /checkout?buy=now with just that item; the
 // cart is left as it is and isn't part of that order.
 
+// Old checkout form, remembered on this device: used to prefill a first address
 const DETAILS_KEY = "barcraft-checkout-details";
 
 const STATES = [
@@ -26,65 +42,77 @@ const STATES = [
   "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal",
 ];
 
-const EMPTY_DETAILS = {
-  name: "",
-  phone: "",
+const EMPTY_ADDRESS = {
+  fullName: "",
+  mobile: "",
   email: "",
-  address: "",
+  addressLine1: "",
   landmark: "",
   city: "",
   state: "",
   pincode: "",
+  addressType: "Home",
 };
 
-// Remembered on this device so a returning visitor doesn't retype their address
-const loadDetails = () => {
+const savedDetails = (customer) => {
+  let old = {};
   try {
-    return { ...EMPTY_DETAILS, ...JSON.parse(window.localStorage.getItem(DETAILS_KEY) || "{}") };
+    old = JSON.parse(window.localStorage.getItem(DETAILS_KEY) || "{}");
   } catch {
-    return EMPTY_DETAILS;
+    // Nothing saved
   }
+  return {
+    ...EMPTY_ADDRESS,
+    fullName: old.name || customer?.name || "",
+    mobile: old.phone || customer?.phone || "",
+    email: old.email || customer?.email || "",
+    addressLine1: old.address || "",
+    landmark: old.landmark || "",
+    city: old.city || "",
+    state: old.state || "",
+    pincode: old.pincode || "",
+  };
 };
 
-const saveDetails = (details) => {
-  try {
-    window.localStorage.setItem(DETAILS_KEY, JSON.stringify(details));
-  } catch {
-    // Not saved; checkout still works
-  }
-};
+const tenDigits = (value) => value.replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
 
-function WhatsAppOrderButton({ href, className = "" }) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={`flex h-[52px] w-full items-center justify-center gap-2 bg-[#25D366] px-4 text-[15px] font-bold uppercase tracking-wider text-black transition hover:bg-[#1EBE5A] ${className}`}
-    >
-      <WhatsAppIcon className="h-6 w-6 shrink-0" />
-      Order on WhatsApp
-    </a>
-  );
-}
-
-function validate(details) {
+// Same checks as the backend (controllers/addressController.js)
+function validateAddress(values) {
   const errors = {};
-  if (details.name.trim().length < 2) errors.name = "Enter your full name.";
-  if (!/^[6-9]\d{9}$/.test(details.phone.replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "")))
-    errors.phone = "Enter a 10-digit mobile number.";
-  if (details.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(details.email.trim()))
+  if (values.fullName.trim().length < 2) errors.fullName = "Enter your full name.";
+  if (!/^[6-9]\d{9}$/.test(tenDigits(values.mobile))) errors.mobile = "Enter a 10-digit mobile number.";
+  if (values.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim()))
     errors.email = "Enter a valid email address.";
-  if (details.address.trim().length < 6) errors.address = "Enter your house number and street.";
-  if (!details.city.trim()) errors.city = "Enter your city.";
-  if (!details.state) errors.state = "Choose your state.";
-  if (!/^\d{6}$/.test(details.pincode.trim())) errors.pincode = "Enter a 6-digit PIN code.";
+  if (values.addressLine1.trim().length < 6) errors.addressLine1 = "Enter your house number and street.";
+  if (!values.city.trim()) errors.city = "Enter your city.";
+  if (!values.state) errors.state = "Choose your state.";
+  if (!/^\d{6}$/.test(values.pincode.trim())) errors.pincode = "Enter a 6-digit PIN code.";
   return errors;
 }
+
+const addressText = (address) =>
+  [address.addressLine1, address.addressLine2, address.landmark, address.city, `${address.state} ${address.pincode}`]
+    .filter((part) => part && String(part).trim())
+    .join(", ");
+
+const PAYMENT_METHODS = [
+  {
+    id: "Razorpay",
+    title: "Pay online",
+    note: "UPI, cards, netbanking or wallets. Free delivery.",
+  },
+  {
+    id: "COD",
+    title: "Cash on delivery",
+    note: `${formatPrice(COD_FEE)} COD fee. Pay ${COD_ADVANCE_PERCENT}% online now to confirm, the rest in cash on delivery.`,
+  },
+];
 
 export default function CheckoutView() {
   const shop = useShop();
   const { hydrated, cart } = shop;
+  const auth = useAuth();
+  const { customer, token } = auth;
   const router = useRouter();
   const buyNowMode = useSearchParams().get("buy") === "now";
   // The product picked with "Buy now"; client-only, like the cart
@@ -96,6 +124,56 @@ export default function CheckoutView() {
   const subtotal = buyingNow ? buyItem.price * buyItem.qty : shop.subtotal;
   const savings = buyingNow ? (buyItem.mrp ? (buyItem.mrp - buyItem.price) * buyItem.qty : 0) : shop.savings;
   const itemCount = (list) => list.reduce((sum, line) => sum + line.qty, 0);
+  const checkoutPath = buyingNow ? "/checkout?buy=now" : "/checkout";
+
+  const [step, setStep] = useState("address");
+  const [addresses, setAddresses] = useState(null); // null while loading
+  const [addressId, setAddressId] = useState(null);
+  const [addingAddress, setAddingAddress] = useState(false);
+  const [method, setMethod] = useState("Razorpay");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  // Set once the order is paid, so the "empty cart" screen doesn't flash before the redirect
+  const [placed, setPlaced] = useState(false);
+
+  const totals = orderTotals(subtotal, method);
+  const selectedAddress = addresses?.find((address) => address.id === addressId) || null;
+
+  // Signed out (or session expired): show the sign-in prompt
+  const handleAuthError = (err) => {
+    if (err?.status === 401) {
+      auth.logout();
+      setError("Your session has expired. Please sign in again.");
+      return true;
+    }
+    return false;
+  };
+
+  // Saved addresses, once signed in
+  useEffect(() => {
+    if (!token) return;
+    let cancelled = false;
+    getAddresses(token)
+      .then((list) => {
+        if (cancelled) return;
+        setAddresses(list);
+        const preferred = list.find((address) => address.isDefault) || list[0];
+        setAddressId(preferred?.id ?? null);
+        setAddingAddress(list.length === 0);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        if (err.status === 401) auth.logout();
+        setAddresses([]);
+        setAddingAddress(true);
+        if (err.status !== 401) setError(err.message);
+      });
+    return () => {
+      cancelled = true;
+    };
+    // auth.logout is stable; only reload when the account changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token]);
 
   const updateQty = (key, qty) => {
     if (!buyingNow) return shop.updateQty(key, qty);
@@ -104,43 +182,78 @@ export default function CheckoutView() {
     saveBuyNow(next);
   };
 
-  const [step, setStep] = useState("details");
-  // Lazy initial state reads saved details once; the form is client-only below
-  const [details, setDetails] = useState(() =>
-    typeof window === "undefined" ? EMPTY_DETAILS : loadDetails()
-  );
-  const [errors, setErrors] = useState({});
+  const pay = async () => {
+    if (!selectedAddress || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      // Current ids, stock and prices from the backend
+      const resolved = await resolveLines(lines);
 
-  const shipping = shippingFor(subtotal);
-  const total = subtotal + shipping;
+      let order;
+      if (buyingNow) {
+        const [line] = resolved;
+        order = await startBuyNowPayment(token, {
+          productId: line.productId,
+          variantId: line.variantId,
+          quantity: line.qty,
+          addressId: selectedAddress.id,
+          paymentMethod: method,
+        });
+      } else {
+        await syncServerCart(token, resolved);
+        order = await startCartPayment(token, { addressId: selectedAddress.id, paymentMethod: method });
+      }
 
-  const update = (field) => (event) => {
-    setDetails((current) => ({ ...current, [field]: event.target.value }));
-    if (errors[field]) setErrors((current) => ({ ...current, [field]: undefined }));
-  };
+      // Never charge more than what's shown (a coupon or offer can only make it lower)
+      const shownPaise = Math.round(totals.payNow * 100);
+      if (Number(order.amount) > shownPaise + 1) {
+        throw new Error(
+          `The price has changed: you'd pay ${formatPrice(Number(order.amount) / 100)} now, not ${formatPrice(totals.payNow)}. Please refresh the page and try again.`
+        );
+      }
 
-  const submitDetails = (event) => {
-    event.preventDefault();
-    const found = validate(details);
-    setErrors(found);
-    if (Object.keys(found).length) {
-      document.getElementById(`checkout-${Object.keys(found)[0]}`)?.focus();
-      return;
+      const payment = await payWithRazorpay(order, {
+        customer,
+        address: selectedAddress,
+        description:
+          method === "COD" ? `Advance for order ${order.orderNumber}` : `Order ${order.orderNumber}`,
+      });
+
+      const { order: placedOrder } = await verifyPayment(token, payment);
+
+      setPlaced(true);
+      if (buyingNow) clearBuyNow();
+      else shop.clearCart();
+      router.replace(
+        placedOrder?.id ? `/account/orders/${placedOrder.id}?placed=1` : "/account/orders?placed=1"
+      );
+    } catch (err) {
+      setBusy(false);
+      if (handleAuthError(err)) return;
+      if (err.dismissed && !err.failed) {
+        setError("Payment cancelled. You haven't been charged. You can try again.");
+      } else {
+        setError(err.message);
+      }
     }
-    saveDetails(details);
-    setStep("review");
-    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // Cart is read in the browser; render nothing until it's loaded
-  if (!hydrated) return null;
+  // Cart and session are read in the browser; render nothing until they're loaded
+  if (!hydrated || !auth.ready) return null;
+
+  if (placed) {
+    return (
+      <div className="mx-auto max-w-[1380px] font-sf-pro text-white">
+        <p className="text-[17px]">Payment received. Opening your order…</p>
+      </div>
+    );
+  }
 
   if (lines.length === 0) {
     return (
       <div className="mx-auto max-w-[1380px] text-white">
-        <h1 className="font-movault text-[48px] uppercase leading-none text-brand-yellow sm:text-[64px] lg:text-[80px]">
-          Checkout
-        </h1>
+        <Heading />
         <div className="mt-10 flex flex-col items-start gap-4 font-sf-pro">
           <p className="text-[17px] text-white/70">Your cart is empty.</p>
           <Link
@@ -154,18 +267,19 @@ export default function CheckoutView() {
     );
   }
 
+  const whatsappHref = whatsappLink(orderMessage({ cart: lines, subtotal, shipping: 0, total: subtotal }));
+
   return (
     <div className="mx-auto max-w-[1380px] text-white">
-      <h1 className="font-movault text-[48px] uppercase leading-none text-brand-yellow sm:text-[64px] lg:text-[80px]">
-        Checkout
-      </h1>
+      <Heading />
 
-      {/* Steps */}
-      <ol className="mt-6 flex items-center gap-3 font-sf-pro text-[13px] font-semibold uppercase tracking-wider">
-        <li className={step === "details" ? "text-brand-yellow" : "text-white/60"}>1. Delivery details</li>
-        <li aria-hidden="true" className="text-white/30">—</li>
-        <li className={step === "review" ? "text-brand-yellow" : "text-white/60"}>2. Review &amp; order</li>
-      </ol>
+      {customer && (
+        <ol className="mt-6 flex items-center gap-3 font-sf-pro text-[13px] font-semibold uppercase tracking-wider">
+          <li className={step === "address" ? "text-brand-yellow" : "text-white/60"}>1. Delivery address</li>
+          <li aria-hidden="true" className="text-white/30">—</li>
+          <li className={step === "payment" ? "text-brand-yellow" : "text-white/60"}>2. Payment</li>
+        </ol>
+      )}
 
       {/* Make it clear what's in this order when it isn't the whole cart */}
       {buyingNow && (
@@ -183,7 +297,7 @@ export default function CheckoutView() {
             <button
               type="button"
               onClick={() => {
-                setStep("details");
+                setStep("address");
                 router.replace("/checkout");
               }}
               className="shrink-0 cursor-pointer self-start border border-white/60 px-4 py-2 text-[13px] font-semibold uppercase tracking-wider transition hover:border-brand-yellow hover:text-brand-yellow sm:self-auto"
@@ -197,96 +311,172 @@ export default function CheckoutView() {
       <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-14">
         {/* ============== LEFT: STEP CONTENT ============== */}
         <div className="font-sf-pro">
-          {step === "details" ? (
-            <form onSubmit={submitDetails} noValidate className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-              <Field id="name" label="Full name" error={errors.name} className="sm:col-span-2">
-                <input id="checkout-name" autoComplete="name" value={details.name} onChange={update("name")} />
-              </Field>
-              <Field id="phone" label="Mobile number" error={errors.phone}>
-                <input id="checkout-phone" type="tel" inputMode="numeric" autoComplete="tel" placeholder="10-digit number" value={details.phone} onChange={update("phone")} />
-              </Field>
-              <Field id="email" label="Email (optional)" error={errors.email}>
-                <input id="checkout-email" type="email" autoComplete="email" value={details.email} onChange={update("email")} />
-              </Field>
-              <Field id="address" label="House no., building, street" error={errors.address} className="sm:col-span-2">
-                <input id="checkout-address" autoComplete="street-address" value={details.address} onChange={update("address")} />
-              </Field>
-              <Field id="landmark" label="Landmark (optional)" className="sm:col-span-2">
-                <input id="checkout-landmark" value={details.landmark} onChange={update("landmark")} />
-              </Field>
-              <Field id="city" label="City" error={errors.city}>
-                <input id="checkout-city" autoComplete="address-level2" value={details.city} onChange={update("city")} />
-              </Field>
-              <Field id="pincode" label="PIN code" error={errors.pincode}>
-                <input id="checkout-pincode" inputMode="numeric" maxLength={6} autoComplete="postal-code" value={details.pincode} onChange={update("pincode")} />
-              </Field>
-              <Field id="state" label="State" error={errors.state} className="sm:col-span-2">
-                <select id="checkout-state" autoComplete="address-level1" value={details.state} onChange={update("state")}>
-                  <option value="">Choose state</option>
-                  {STATES.map((state) => (
-                    <option key={state} value={state}>{state}</option>
-                  ))}
-                </select>
-              </Field>
+          {error && (
+            <p role="alert" className="mb-6 border border-red-400/60 bg-red-500/10 p-4 text-[15px] text-red-200">
+              {error}
+            </p>
+          )}
 
-              <button
-                type="submit"
-                className="h-[52px] cursor-pointer bg-brand-yellow text-[15px] font-bold uppercase tracking-wider text-black transition hover:bg-white sm:col-span-2"
-              >
-                Continue to review
-              </button>
+          {!customer ? (
+            <SignInPrompt next={checkoutPath} whatsappHref={whatsappHref} />
+          ) : step === "address" ? (
+            <div className="space-y-5">
+              {addresses === null ? (
+                <p className="text-[15px] text-white/70">Loading your addresses…</p>
+              ) : (
+                <>
+                  {addresses.length > 0 && (
+                    <fieldset className="space-y-3">
+                      <legend className="mb-3 text-[13px] font-bold uppercase tracking-wider text-white/60">
+                        Deliver to
+                      </legend>
+                      {addresses.map((address) => (
+                        <label
+                          key={address.id}
+                          className={`flex cursor-pointer gap-3 border p-4 transition ${
+                            address.id === addressId && !addingAddress
+                              ? "border-brand-yellow bg-brand-yellow/5"
+                              : "border-white/20 hover:border-white/50"
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="address"
+                            checked={address.id === addressId && !addingAddress}
+                            onChange={() => {
+                              setAddressId(address.id);
+                              setAddingAddress(false);
+                            }}
+                            className="mt-1 accent-[#FFD400]"
+                          />
+                          <span className="min-w-0">
+                            <span className="block text-[16px] font-semibold">
+                              {address.fullName}
+                              <span className="ml-2 text-[12px] font-semibold uppercase tracking-wider text-white/50">
+                                {address.addressType}
+                              </span>
+                            </span>
+                            <span className="mt-1 block text-[14px] leading-[1.45] text-white/75">
+                              {addressText(address)}
+                            </span>
+                            <span className="mt-1 block text-[14px] text-white/75">{address.mobile}</span>
+                          </span>
+                        </label>
+                      ))}
+                    </fieldset>
+                  )}
 
-              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-white/70 sm:col-span-2">
-                <WhatsAppIcon className="h-5 w-5 shrink-0 text-[#25D366]" />
-                Prefer to chat?
-                <a
-                  href={whatsappLink(orderMessage({ cart: lines, subtotal, shipping, total }))}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold text-[#25D366] underline-offset-2 hover:underline"
-                >
-                  Send this order on WhatsApp
-                </a>
-              </p>
-            </form>
+                  {addingAddress ? (
+                    <AddressForm
+                      initial={savedDetails(customer)}
+                      onCancel={addresses.length ? () => setAddingAddress(false) : null}
+                      onSave={async (values) => {
+                        try {
+                          const saved = await createAddress(token, values);
+                          setAddresses((list) => [...(list || []), saved]);
+                          setAddressId(saved.id);
+                          setAddingAddress(false);
+                          setStep("payment");
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        } catch (err) {
+                          if (!handleAuthError(err)) throw err;
+                        }
+                      }}
+                    />
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setAddingAddress(true)}
+                        className="cursor-pointer text-[14px] font-semibold text-brand-yellow underline-offset-2 hover:underline"
+                      >
+                        + Add a new address
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!selectedAddress}
+                        onClick={() => {
+                          setError("");
+                          setStep("payment");
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }}
+                        className="block h-[52px] w-full cursor-pointer bg-brand-yellow text-[15px] font-bold uppercase tracking-wider text-black transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        Deliver here
+                      </button>
+                    </>
+                  )}
+                </>
+              )}
+            </div>
           ) : (
             <div className="space-y-6">
-              <section className="border border-white/15 p-5">
-                <div className="flex items-start justify-between gap-4">
-                  <h2 className="text-[13px] font-bold uppercase tracking-wider text-white/60">Deliver to</h2>
-                  <button
-                    type="button"
-                    onClick={() => setStep("details")}
-                    className="text-[13px] font-semibold text-brand-yellow underline-offset-2 hover:underline"
-                  >
-                    Edit
-                  </button>
-                </div>
-                <p className="mt-3 text-[16px] font-semibold">{details.name}</p>
-                <p className="mt-1 text-[15px] leading-[1.45] text-white/80">
-                  {details.address}
-                  {details.landmark && <>, {details.landmark}</>}
-                  <br />
-                  {details.city}, {details.state} {details.pincode}
-                  <br />
-                  {details.phone}
-                  {details.email && <> · {details.email}</>}
-                </p>
-              </section>
+              {selectedAddress && (
+                <section className="border border-white/15 p-5">
+                  <div className="flex items-start justify-between gap-4">
+                    <h2 className="text-[13px] font-bold uppercase tracking-wider text-white/60">Deliver to</h2>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => setStep("address")}
+                      className="cursor-pointer text-[13px] font-semibold text-brand-yellow underline-offset-2 hover:underline disabled:opacity-40"
+                    >
+                      Change
+                    </button>
+                  </div>
+                  <p className="mt-3 text-[16px] font-semibold">{selectedAddress.fullName}</p>
+                  <p className="mt-1 text-[15px] leading-[1.45] text-white/80">
+                    {addressText(selectedAddress)}
+                    <br />
+                    {selectedAddress.mobile}
+                  </p>
+                </section>
+              )}
 
-              <section className="border border-brand-yellow/60 p-5">
-                <h2 className="text-[13px] font-bold uppercase tracking-wider text-brand-yellow">Place your order</h2>
-                <p className="mt-3 text-[16px] font-semibold">Order on WhatsApp</p>
-                <p className="mt-1 text-[14px] leading-[1.5] text-white/70">
-                  Online payment is coming soon. For now, send us your order on WhatsApp at{" "}
-                  <span className="whitespace-nowrap font-semibold text-white">{WHATSAPP_DISPLAY}</span>: your items and
-                  address are already filled in, just tap send and we&apos;ll confirm payment and delivery with you.
-                </p>
-                <WhatsAppOrderButton
-                  href={whatsappLink(orderMessage({ cart: lines, subtotal, shipping, total, details }))}
-                  className="mt-5"
-                />
-              </section>
+              <fieldset className="space-y-3" disabled={busy}>
+                <legend className="mb-3 text-[13px] font-bold uppercase tracking-wider text-white/60">
+                  Payment method
+                </legend>
+                {PAYMENT_METHODS.map((option) => (
+                  <label
+                    key={option.id}
+                    className={`flex cursor-pointer gap-3 border p-4 transition ${
+                      method === option.id
+                        ? "border-brand-yellow bg-brand-yellow/5"
+                        : "border-white/20 hover:border-white/50"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="payment"
+                      checked={method === option.id}
+                      onChange={() => setMethod(option.id)}
+                      className="mt-1 accent-[#FFD400]"
+                    />
+                    <span>
+                      <span className="block text-[16px] font-semibold">{option.title}</span>
+                      <span className="mt-1 block text-[14px] leading-[1.45] text-white/70">{option.note}</span>
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
+
+              <button
+                type="button"
+                onClick={pay}
+                disabled={busy || !selectedAddress}
+                className="h-[56px] w-full cursor-pointer bg-brand-yellow text-[16px] font-bold uppercase tracking-wider text-black transition hover:bg-white disabled:cursor-wait disabled:opacity-60"
+              >
+                {busy
+                  ? "Processing…"
+                  : method === "COD"
+                    ? `Pay ${formatPrice(totals.payNow)} advance`
+                    : `Pay ${formatPrice(totals.payNow)}`}
+              </button>
+              <p className="text-[13px] leading-[1.5] text-white/60">
+                Payments are processed securely by Razorpay. The amount shown in the Razorpay window is
+                the amount you&apos;ll be charged.
+              </p>
             </div>
           )}
         </div>
@@ -309,7 +499,7 @@ export default function CheckoutView() {
                     <p className="shrink-0 text-[14px] font-semibold">{formatPrice(line.price * line.qty)}</p>
                   </div>
                   <p className="text-[12px] text-white/60">{line.size} · {formatPrice(line.price)} each</p>
-                  {step === "details" && (
+                  {step === "address" && !busy ? (
                     <div className="mt-2 flex items-center gap-3">
                       <QuantityStepper value={line.qty} onChange={(qty) => updateQty(line.key, qty)} className="h-[30px]" />
                       {!buyingNow && (
@@ -322,37 +512,36 @@ export default function CheckoutView() {
                         </button>
                       )}
                     </div>
+                  ) : (
+                    <p className="text-[12px] text-white/60">Qty {line.qty}</p>
                   )}
-                  {step === "review" && <p className="text-[12px] text-white/60">Qty {line.qty}</p>}
                 </div>
               </li>
             ))}
           </ul>
 
           <dl className="mt-4 space-y-2 border-t border-white/10 pt-4 text-[14px]">
-            <div className="flex justify-between">
-              <dt className="text-white/70">Subtotal</dt>
-              <dd>{formatPrice(subtotal)}</dd>
-            </div>
+            <Row label="Subtotal" value={formatPrice(totals.subtotal)} />
             {savings > 0 && (
               <div className="flex justify-between text-brand-yellow">
                 <dt>You save</dt>
                 <dd>−{formatPrice(savings)}</dd>
               </div>
             )}
-            <div className="flex justify-between">
-              <dt className="text-white/70">Delivery</dt>
-              <dd>{shipping ? formatPrice(shipping) : "Free"}</dd>
-            </div>
-            {shipping > 0 && (
-              <p className="text-[12px] text-white/50">
-                Free delivery on orders over {formatPrice(FREE_SHIPPING_FROM)}.
-              </p>
-            )}
+            <Row
+              label={method === "COD" ? "COD fee" : "Delivery"}
+              value={totals.delivery ? formatPrice(totals.delivery) : "Free"}
+            />
             <div className="flex justify-between border-t border-white/10 pt-3 text-[18px] font-bold">
               <dt>Total</dt>
-              <dd>{formatPrice(total)}</dd>
+              <dd>{formatPrice(totals.total)}</dd>
             </div>
+            {method === "COD" && (
+              <>
+                <Row label={`Pay now (${COD_ADVANCE_PERCENT}% advance)`} value={formatPrice(totals.payNow)} strong />
+                <Row label="Pay on delivery" value={formatPrice(totals.payOnDelivery)} />
+              </>
+            )}
             <p className="text-[12px] text-white/50">
               Inclusive of all taxes. See our{" "}
               <Link href="/shipping-policy" className="underline underline-offset-2 hover:text-white">
@@ -368,6 +557,167 @@ export default function CheckoutView() {
         </aside>
       </div>
     </div>
+  );
+}
+
+function Heading() {
+  return (
+    <h1 className="font-movault text-[48px] uppercase leading-none text-brand-yellow sm:text-[64px] lg:text-[80px]">
+      Checkout
+    </h1>
+  );
+}
+
+function Row({ label, value, strong = false }) {
+  return (
+    <div className={`flex justify-between ${strong ? "font-semibold text-brand-yellow" : ""}`}>
+      <dt className={strong ? "" : "text-white/70"}>{label}</dt>
+      <dd>{value}</dd>
+    </div>
+  );
+}
+
+function SignInPrompt({ next, whatsappHref }) {
+  const query = `?next=${encodeURIComponent(next)}`;
+  return (
+    <section className="border border-brand-yellow/60 p-5">
+      <h2 className="text-[13px] font-bold uppercase tracking-wider text-brand-yellow">Sign in to order</h2>
+      <p className="mt-3 text-[15px] leading-[1.5] text-white/80">
+        Sign in or create an account to pay and track your order. Your cart stays as it is.
+      </p>
+      <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+        <Link
+          href={`/login${query}`}
+          className="flex h-[52px] items-center sm:flex-1 justify-center bg-brand-yellow text-[15px] font-bold uppercase tracking-wider text-black transition hover:bg-white"
+        >
+          Sign in
+        </Link>
+        <Link
+          href={`/register${query}`}
+          className="flex h-[52px] items-center sm:flex-1 justify-center border border-white/60 text-[15px] font-bold uppercase tracking-wider transition hover:border-brand-yellow hover:text-brand-yellow"
+        >
+          Create account
+        </Link>
+      </div>
+      <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-white/70">
+        <WhatsAppIcon className="h-5 w-5 shrink-0 text-[#25D366]" />
+        Prefer to chat?
+        <a
+          href={whatsappHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-semibold text-[#25D366] underline-offset-2 hover:underline"
+        >
+          Send this order on WhatsApp
+        </a>
+      </p>
+    </section>
+  );
+}
+
+function AddressForm({ initial, onSave, onCancel }) {
+  const [values, setValues] = useState(initial);
+  const [errors, setErrors] = useState({});
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState("");
+
+  const update = (field) => (event) => {
+    setValues((current) => ({ ...current, [field]: event.target.value }));
+    if (errors[field]) setErrors((current) => ({ ...current, [field]: undefined }));
+  };
+
+  const submit = async (event) => {
+    event.preventDefault();
+    const found = validateAddress(values);
+    setErrors(found);
+    if (Object.keys(found).length) {
+      document.getElementById(`checkout-${Object.keys(found)[0]}`)?.focus();
+      return;
+    }
+    setSaving(true);
+    setFormError("");
+    try {
+      await onSave({
+        fullName: values.fullName.trim(),
+        mobile: tenDigits(values.mobile),
+        email: values.email.trim() || undefined,
+        addressLine1: values.addressLine1.trim(),
+        landmark: values.landmark.trim() || undefined,
+        city: values.city.trim(),
+        state: values.state,
+        country: "India",
+        pincode: values.pincode.trim(),
+        addressType: values.addressType,
+      });
+    } catch (err) {
+      setFormError(err.message);
+      setSaving(false);
+    }
+  };
+
+  return (
+    <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-5 border border-white/15 p-5 sm:grid-cols-2">
+      <h2 className="text-[13px] font-bold uppercase tracking-wider text-white/60 sm:col-span-2">New address</h2>
+      <Field id="fullName" label="Full name" error={errors.fullName} className="sm:col-span-2">
+        <input id="checkout-fullName" autoComplete="name" value={values.fullName} onChange={update("fullName")} />
+      </Field>
+      <Field id="mobile" label="Mobile number" error={errors.mobile}>
+        <input id="checkout-mobile" type="tel" inputMode="numeric" autoComplete="tel" placeholder="10-digit number" value={values.mobile} onChange={update("mobile")} />
+      </Field>
+      <Field id="email" label="Email (optional)" error={errors.email}>
+        <input id="checkout-email" type="email" autoComplete="email" value={values.email} onChange={update("email")} />
+      </Field>
+      <Field id="addressLine1" label="House no., building, street" error={errors.addressLine1} className="sm:col-span-2">
+        <input id="checkout-addressLine1" autoComplete="street-address" value={values.addressLine1} onChange={update("addressLine1")} />
+      </Field>
+      <Field id="landmark" label="Landmark (optional)" className="sm:col-span-2">
+        <input id="checkout-landmark" value={values.landmark} onChange={update("landmark")} />
+      </Field>
+      <Field id="city" label="City" error={errors.city}>
+        <input id="checkout-city" autoComplete="address-level2" value={values.city} onChange={update("city")} />
+      </Field>
+      <Field id="pincode" label="PIN code" error={errors.pincode}>
+        <input id="checkout-pincode" inputMode="numeric" maxLength={6} autoComplete="postal-code" value={values.pincode} onChange={update("pincode")} />
+      </Field>
+      <Field id="state" label="State" error={errors.state}>
+        <select id="checkout-state" autoComplete="address-level1" value={values.state} onChange={update("state")}>
+          <option value="">Choose state</option>
+          {STATES.map((state) => (
+            <option key={state} value={state}>{state}</option>
+          ))}
+        </select>
+      </Field>
+      <Field id="addressType" label="Address type">
+        <select id="checkout-addressType" value={values.addressType} onChange={update("addressType")}>
+          <option value="Home">Home</option>
+          <option value="Work">Work</option>
+          <option value="Other">Other</option>
+        </select>
+      </Field>
+
+      {formError && (
+        <p role="alert" className="text-[14px] text-red-300 sm:col-span-2">{formError}</p>
+      )}
+
+      <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row">
+        <button
+          type="submit"
+          disabled={saving}
+          className="h-[52px] cursor-pointer bg-brand-yellow sm:flex-1 text-[15px] font-bold uppercase tracking-wider text-black transition hover:bg-white disabled:cursor-wait disabled:opacity-60"
+        >
+          {saving ? "Saving…" : "Save and continue"}
+        </button>
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            className="h-[52px] cursor-pointer border border-white/40 px-6 text-[14px] font-semibold uppercase tracking-wider transition hover:border-white"
+          >
+            Cancel
+          </button>
+        )}
+      </div>
+    </form>
   );
 }
 

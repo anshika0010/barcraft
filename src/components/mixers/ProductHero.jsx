@@ -145,7 +145,7 @@ export default function ProductHero({ data }) {
                 >
                   {bottleSizes.map((item) => {
                     const selected = selectedOption?.size === item.size;
-                    // One serve is 25ml: 550ml → 22 servings, 50ml → 2
+                    // One serve is 25ml: 550ml → 22 servings
                     const servings = Math.floor(parseInt(item.size, 10) / 25);
 
                     return (

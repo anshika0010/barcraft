@@ -1,4 +1,6 @@
-const RECIPES_API = "https://api.barcraftmixer.com/barcraft/api/recipe?limit=100";
+import { apiUrl } from "@/lib/api";
+
+const RECIPES_API = apiUrl("recipe?limit=100");
 
 // The admin stores "100ML | VODKA | HIGHBALL GLASS" as the first ingredient line
 const parseDetails = (line = "") => {

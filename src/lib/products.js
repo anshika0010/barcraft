@@ -1,9 +1,12 @@
+import { apiUrl, productsApiUrl } from "@/lib/api";
 import { slugify } from "@/lib/slugify";
-import { resolvePrice } from "@/lib/pricing";
+import { isRemovedSize, resolvePrice } from "@/lib/pricing";
 import { photosFor } from "@/lib/productPhotos";
 import { blinkitLinkFor } from "@/lib/retailers";
 
-const PRODUCTS_API = "https://admin.barcraftmixer.com/barcraft/api/product/?limit=100";
+const PRODUCTS_API = productsApiUrl("products?limit=100");
+// The products API doesn't link recipes to products, so they are matched from here
+const RECIPES_API = apiUrl("recipe?limit=100");
 
 // Same on every label, so it isn't stored per product in the admin
 const SERVE_ML = 25;
@@ -72,22 +75,65 @@ function toRecipe(recipe) {
   };
 }
 
+const plain = (value = "") =>
+  text(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// Recipes that use this mixer: an ingredient line such as "25ml BarCraft Mojito
+// Mixer" (or the "Bacraft" typo). "BarCraft Mojito" doesn't match "BarCraft Jamun Mojito".
+function recipesFor(drink, allRecipes) {
+  const pattern = new RegExp(`\\bbar?craft\\s+${escapeRegex(plain(drink))}\\b`);
+  return allRecipes.filter((recipe) =>
+    (recipe.ingredient || []).some((line) => pattern.test(plain(line)))
+  );
+}
+
+// A product's "What are the ingredients?" FAQ answer, used when there's no ingredients field
+const ingredientsFromFaq = (faqs = []) =>
+  text(faqs.find((item) => /ingredients/i.test(item.question))?.answer).replace(/^(\\n|\s)+/, "");
+
+// Live products send status "active"; the old API sent true
+const isActive = (status) => status === true || text(status).toLowerCase() === "active";
+
+// Variant size: "550ML" in `flavour` (products API) or "550 ml" in `name` (old API)
+const variantName = (variant) => text(variant.name || variant.flavour);
+
+// The products API sends the sale price as `price` and the MRP as
+// `discountedPrice` (599 / 999), so the lower one is the price and the higher one the MRP
+function variantPrice(variant) {
+  const amounts = [variant.price, variant.discountedPrice, variant.mrp]
+    .map((value) => Number(value))
+    .filter((value) => Number.isFinite(value) && value > 0);
+  if (!amounts.length) return {};
+  return { price: Math.min(...amounts), mrp: Math.max(...amounts) };
+}
+
 // Maps an API product to the shape the mixer page components expect
-function normalizeProduct(product) {
+function normalizeProduct(product, allRecipes = []) {
   const name = text(product.name);
   const slug = toMixerSlug(product.name);
   const drink = toDrinkName(name);
   const accent = findColor(product.colors, "head") || "#FFD400";
-  const variants = (product.variants || []).filter((variant) => variant.name);
-  const [main, small] = [
-    variants.find((variant) => toSize(variant.name) !== "50ml") || variants[0],
-    variants.find((variant) => toSize(variant.name) === "50ml"),
-  ];
+  const variants = (product.variants || [])
+    .map((variant) => ({ ...variant, name: variantName(variant) }))
+    // No 50ml bottle: skip it even if the API still lists one
+    .filter((variant) => variant.name && !isRemovedSize(toSize(variant.name)));
+  const main = variants[0];
+  const featureImage = product.featureImage || product.featuredimg;
+  const faqs = (product.faq || product.faqs || [])
+    .filter((item) => text(item.question) && text(item.answer))
+    // There is only the 550ml bottle: drop the "which size" FAQ and 50ml mentions
+    .filter((item) => !/which bottle size/i.test(item.question))
+    .map((item) => ({
+      ...item,
+      answer: text(item.answer).replace(/,?\s*and the 50\s?ml bottle makes \d+(\s+servings?)?/i, ""),
+    }));
   const flavour = product.flavour || {};
   const steps = product.making?.steps || [];
   // The same recipe can be linked twice in the admin; show it once
   const seenRecipes = new Set();
-  const recipes = (product.recipe || []).filter((recipe) => {
+  const linkedRecipes = product.recipe?.length ? product.recipe : recipesFor(drink, allRecipes);
+  const recipes = linkedRecipes.filter((recipe) => {
     const key = text(recipe.name).toLowerCase();
     if (recipe.status === false || !key || seenRecipes.has(key)) return false;
     seenRecipes.add(key);
@@ -109,9 +155,10 @@ function normalizeProduct(product) {
       },
     },
     product: {
+      id: product.id ?? null,
       name,
       drink,
-      category: text(product.categoryId?.name),
+      category: text(product.category?.name || product.categoryId?.name),
       badge: "Bartender Inspired",
       tagline: text(flavour.name),
       description: text(product.description || product.shortDes),
@@ -125,16 +172,14 @@ function normalizeProduct(product) {
         ...(product.pairs?.length && { "Pairs with": list(product.pairs) }),
       },
       image: {
-        src: photos[0] || product.featureImage || main?.image,
+        src: photos[0] || featureImage || main?.image,
         alt: `${name}: ${capitalize(flavour.des)}`,
       },
-      cardImage: mainImage || product.featureImage,
-      cardImage60: small?.image,
+      cardImage: mainImage || featureImage,
       // The serve shot: card hover image and "served in a glass" in the gallery
-      glassImage: photos[2] || product.image,
+      glassImage: photos[2] || product.image || product.images?.[0],
       photos,
       bg: main?.banners,
-      bg60: small?.banners,
       wrapper: main?.label,
       bottleImage: product.bottleImage,
       accent,
@@ -144,10 +189,13 @@ function normalizeProduct(product) {
         return {
           size,
           selected: index === 0,
-          image: (variant === main && photos[0]) || variant.image || product.featureImage,
+          image: (variant === main && photos[0]) || variant.image || featureImage,
           banner: variant.banners,
           label: variant.label,
-          ...resolvePrice({ slug, size, variant }),
+          // Backend ids, for checkout; stock is null when the API doesn't say
+          variantId: variant.id ?? null,
+          stock: Number.isFinite(Number(variant.stockQuantity)) ? Number(variant.stockQuantity) : null,
+          ...resolvePrice({ slug, size, variant: variantPrice(variant) }),
         };
       }),
     },
@@ -175,27 +223,44 @@ function normalizeProduct(product) {
           .sort((a, b) => parseInt(a, 10) - parseInt(b, 10))
           .map((size) => `Servings per ${size} bottle: ${Math.floor(parseInt(size, 10) / SERVE_ML)}.`),
       ].join(" "),
-      ingredients: text(product.intgredient),
+      ingredients: text(product.intgredient) || ingredientsFromFaq(faqs),
     },
-    faq: (product.faq || []).map((item) => ({
+    faq: faqs.map((item) => ({
       question: text(item.question),
       answer: text(item.answer),
     })),
   };
 }
 
+// Recipes for matching to products; [] if the recipe API is down (pages still render)
+async function getRawRecipes() {
+  try {
+    const response = await fetch(RECIPES_API, { next: { revalidate: 60 } });
+    if (!response.ok) return [];
+    const data = await response.json();
+    return Array.isArray(data.recipes) ? data.recipes : [];
+  } catch (error) {
+    console.error("RECIPES API ERROR:", error);
+    return [];
+  }
+}
+
 // Returns [] when the API can't be reached so pages still render
 export async function getProducts() {
   try {
-    const response = await fetch(PRODUCTS_API, { next: { revalidate: 60 } });
+    const [response, allRecipes] = await Promise.all([
+      fetch(PRODUCTS_API, { next: { revalidate: 60 } }),
+      getRawRecipes(),
+    ]);
     if (!response.ok) return [];
 
     const data = await response.json();
-    if (!data.success || !Array.isArray(data.product)) return [];
+    const items = data.products || data.product;
+    if (!data.success || !Array.isArray(items)) return [];
 
-    return data.product
-      .filter((product) => product.status && product.slug && product.name)
-      .map(normalizeProduct);
+    return items
+      .filter((product) => isActive(product.status) && product.slug && product.name)
+      .map((product) => normalizeProduct(product, allRecipes));
   } catch (error) {
     console.error("PRODUCTS API ERROR:", error);
     return [];
@@ -210,8 +275,8 @@ export async function getProductBySlug(slug) {
 
 // The small, serialisable summary used by cards and search.
 // Cards only ever use our own photos (public/products, from "public/product
-// images"): the bottle shot, with the serve shot on hover. No admin images, and
-// the 50ml toggle keeps the same photo. A mixer without photos there shows its
+// images"): the bottle shot, with the serve shot on hover. No admin images.
+// A mixer without photos there shows its
 // colour block instead.
 export const toProductCard = ({ slug, product }) => {
   const photos = product.photos || [];
@@ -223,7 +288,6 @@ export const toProductCard = ({ slug, product }) => {
     description: product.shortDescription,
     accent: product.accent,
     image,
-    image60: null,
     hoverImage: photos[2] || null,
     sizes: product.sizes.map((size) => ({ ...size, image })),
     blinkit: blinkitLinkFor(slug, product.name),

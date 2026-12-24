@@ -20,7 +20,7 @@ export default function Navbar({ solid = false }) {
   const { cartCount, wishlistCount, openCart } = useShop();
   const { customer } = useAuth();
   const accountHref = customer ? "/account" : "/login";
-  const onAccountPage = ["/account", "/login", "/register"].includes(pathname);
+  const onAccountPage = ["/account", "/login", "/register"].includes(pathname) || pathname.startsWith("/account/");
 
   return (
     <header className="fixed left-0 right-0 top-0 z-50">

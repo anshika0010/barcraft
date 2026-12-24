@@ -1,5 +1,6 @@
 "use client";
 
+import { apiUrl } from "@/lib/api";
 import { useEffect, useState } from "react";
 import { CalendarDays } from "lucide-react";
 
@@ -19,9 +20,7 @@ const ADD_ONS = [
   "Bartender",
 ];
 
-const BOOKING_API =
-  process.env.NEXT_PUBLIC_BOOKING_API ||
-  "https://api.barcraftmixer.com/barcraft/api/booking";
+const BOOKING_API = apiUrl("booking");
 
 const REQUIRED_FLAVOURS = 4;
 const MAX_GUESTS = 10000;

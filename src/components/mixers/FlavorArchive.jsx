@@ -5,7 +5,6 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import BlinkitButton from "@/components/shop/BlinkitButton";
-import ComingSoonOverlay from "@/components/shop/ComingSoonOverlay";
 import ProductCardActions from "@/components/shop/ProductCardActions";
 import { mergeCatalog } from "@/lib/catalog";
 const POUR_STEPS = [
@@ -192,15 +191,8 @@ function CollectionSection({ collection, number }) {
 function FlavorCard({ flavor, index }) {
   const [selectedSize, setSelectedSize] = useState("550ml");
   const isAvailable = flavor.available;
-  const selectedImage =
-    selectedSize === "50ml" && flavor.image60
-      ? flavor.image60=="NULL"?'/not-found.png':flavor.image60
-      : flavor.image;
-
-  const selectedHoverImage =
-    selectedSize === "50ml"
-      ? flavor.hoverImage60
-      : flavor.hoverImage;
+  const selectedImage = flavor.image;
+  const selectedHoverImage = flavor.hoverImage;
 
   return (
     // On desktop the card is as wide as its square photo (80% of the column),
@@ -276,8 +268,6 @@ function FlavorCard({ flavor, index }) {
             <LabelArt flavor={flavor} index={index} />
           )}
         </AnimatePresence>
-        {/* 50ml isn't on sale yet */}
-        {selectedSize === "50ml" && <ComingSoonOverlay />}
 
       {/* this is newly added code  */}
       {/* Hover overlay */}

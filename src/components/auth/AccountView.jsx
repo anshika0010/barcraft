@@ -29,7 +29,7 @@ export default function AccountView() {
       <h1 className="font-movault text-[48px] uppercase leading-none text-brand-yellow sm:text-[64px] lg:text-[80px]">
         My account
       </h1>
-      <p className="mt-3 font-sf-pro text-[17px] text-white/70">Hi {customer.name.split(" ")[0]}, good to see you.</p>
+      <p className="mt-3 font-sf-pro text-[17px] text-white/70">Hi {customer.name.split(" ")[0] || "there"}, good to see you.</p>
 
       <div className="mt-8 grid grid-cols-1 gap-5 font-sf-pro md:grid-cols-2">
         <section className="border border-white/15 p-5">
@@ -68,6 +68,12 @@ export default function AccountView() {
             >
               Cart <span className="text-white/60">{cartCount} {cartCount === 1 ? "item" : "items"}</span>
             </button>
+            <Link
+              href="/account/orders"
+              className="flex h-[48px] items-center justify-between border border-white/40 px-4 text-[15px] font-semibold transition hover:border-brand-yellow hover:text-brand-yellow"
+            >
+              My orders <span className="text-white/60">Track &amp; cancel</span>
+            </Link>
             <Link
               href="/wishlist"
               className="flex h-[48px] items-center justify-between border border-white/40 px-4 text-[15px] font-semibold transition hover:border-brand-yellow hover:text-brand-yellow"

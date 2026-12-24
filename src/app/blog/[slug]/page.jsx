@@ -1,3 +1,4 @@
+import { apiUrl } from "@/lib/api";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 
@@ -11,8 +12,7 @@ import {
   JsonLd,
 } from "@/lib/seo";
 
-const BLOGS_API =
-  "https://admin.barcraftmixer.com/barcraft/api/blogs/";
+const BLOGS_API = apiUrl("blogs/");
 
 const normalizeSlug = (value = "") =>
   decodeURIComponent(value)

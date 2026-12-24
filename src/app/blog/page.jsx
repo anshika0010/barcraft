@@ -1,6 +1,7 @@
 
 
 
+import { apiUrl } from "@/lib/api";
 import Navbar from "../../components/Navbar";
 import BlogIndex from "../../components/blog/BlogIndex";
 import Footer from "../../components/home/Footer";
@@ -17,11 +18,9 @@ export const metadata = buildMetadata({
   image: LOGO_IMAGE,
 });
 
-const BLOGS_API =
-  "https://admin.barcraftmixer.com/barcraft/api/blogs/";
+const BLOGS_API = apiUrl("blogs/");
 
-const CATEGORIES_API =
-  "https://admin.barcraftmixer.com/barcraft/api/blogcategory";
+const CATEGORIES_API = apiUrl("blogcategory");
 
 async function getBlogs() {
   try {

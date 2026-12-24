@@ -3,7 +3,6 @@
 // PLACEHOLDER VALUES: replace with the real prices before going live.
 export const FALLBACK_PRICES = {
   "550ml": { price: 599, mrp: 999 }, // ₹599 sale price, ₹999 MRP shown struck through
-  "50ml": { price: 119, mrp: 199},
 };
 
 // Optional per-mixer overrides, e.g. { "spicy-mango": { "550ml": { price: 549, mrp: 649 } } }
@@ -44,16 +43,29 @@ export const discountPercent = (price, mrp) =>
 // Most of one size a visitor can put in the cart
 export const MAX_QTY = 10;
 
-// Free delivery threshold and flat fee shown in the cart and checkout
-export const FREE_SHIPPING_FROM = 999;
-export const SHIPPING_FEE = 79;
+// Same rules as the store backend (controllers/paymentController.js), so the
+// totals shown match what Razorpay charges. Change them there and here together.
+// Prepaid orders: free delivery. Cash on delivery: a ₹49 COD fee, and 20% of
+// the total is paid online now as an advance; the rest is paid on delivery.
+export const COD_FEE = 49;
+export const COD_ADVANCE_PERCENT = 20;
 
-export const shippingFor = (subtotal) =>
-  subtotal === 0 || subtotal >= FREE_SHIPPING_FROM ? 0 : SHIPPING_FEE;
+const round2 = (amount) => Math.round(amount * 100) / 100;
 
-// Sizes shown on the site but not on sale yet. They can't be added to the
-// cart or bought; cards show "Coming soon" instead. Remove a size from this
-// list when it goes on sale.
-const COMING_SOON_SIZES = ["50ml"];
-export const isComingSoon = (size = "") =>
-  COMING_SOON_SIZES.includes(String(size).replace(/\s+/g, "").toLowerCase());
+// method: "Razorpay" (pay online) or "COD"
+export function orderTotals(subtotal, method = "Razorpay") {
+  const cod = method === "COD";
+  const delivery = cod ? COD_FEE : 0;
+  const total = subtotal + delivery;
+  const payNow = cod ? round2((total * COD_ADVANCE_PERCENT) / 100) : total;
+  return { subtotal, delivery, total, payNow, payOnDelivery: round2(total - payNow) };
+}
+
+// Sizes BarCraft doesn't sell (there is no 50ml bottle). They are never shown,
+// and items saved with them earlier (cart, wishlist, Buy now) are dropped.
+const REMOVED_SIZES = ["50ml"];
+export const isRemovedSize = (size = "") =>
+  REMOVED_SIZES.includes(String(size).replace(/\s+/g, "").toLowerCase());
+
+// A size can be bought unless the API says it has no stock
+export const inStock = (size) => !size || size.stock == null || size.stock > 0;

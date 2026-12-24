@@ -6,10 +6,9 @@ import { useState } from "react";
 import { useShop } from "@/components/shop/ShopProvider";
 import { HeartIcon } from "@/components/shop/ui";
 import BlinkitButton from "@/components/shop/BlinkitButton";
-import ComingSoonOverlay from "@/components/shop/ComingSoonOverlay";
-import { ActiveVibe, BUTTON, Chip, SectionHeading, Sticker, Wave } from "@/components/mocktails/bits";
+import { ActiveVibe, BUTTON, Chip, SectionHeading, Wave } from "@/components/mocktails/bits";
 import { PROFILES_BY_MIXER, styleFor } from "@/lib/mocktails";
-import { formatPrice, isComingSoon } from "@/lib/pricing";
+import { formatPrice, inStock } from "@/lib/pricing";
 
 export default function FlavorShop({ mixers }) {
   // Selected by click/tap; hovering previews another flavour's colours on desktop
@@ -35,11 +34,8 @@ export default function FlavorShop({ mixers }) {
           <SectionHeading
             kicker="The mixer shop"
             title="Pick your flavour drop."
-            sub="Pocket-sized flavour bombs. Grab your favourites and stock the stash."
+            sub="Flavour bombs for every party. Grab your favourites and stock the stash."
           />
-          <Sticker color="#00C853" tilt="6deg" className="-top-2 right-0 hidden sm:inline-block lg:right-[20%]" delay="0.3s">
-            50ml try size
-          </Sticker>
         </div>
 
         <ul
@@ -79,7 +75,6 @@ function ShopCard({ mixer, active, tilt, onSelect, onPreview }) {
     image: size.image || mixer.image,
   };
   const profiles = PROFILES_BY_MIXER[mixer.slug] || [];
-  const comingSoon = isComingSoon(size?.size);
 
   return (
     <li
@@ -110,8 +105,6 @@ function ShopCard({ mixer, active, tilt, onSelect, onPreview }) {
             className="object-contain transition-transform duration-500 hover:scale-105"
           />
         )}
-        {/* 50ml isn't on sale yet */}
-        {size?.size === "50ml" && <ComingSoonOverlay />}
       </Link>
 
       <div className="flex flex-1 flex-col pt-3">
@@ -159,13 +152,13 @@ function ShopCard({ mixer, active, tilt, onSelect, onPreview }) {
         <div className="flex gap-1.5 sm:gap-2">
           <button
             type="button"
-            disabled={!size?.price || comingSoon}
+            disabled={!size?.price || !inStock(size)}
             onClick={() => addToCart(item)}
             className={`${BUTTON} min-w-0 flex-1 whitespace-nowrap px-1 py-2 text-[12px]! tracking-normal! min-[400px]:text-[13px]! sm:px-4 sm:text-[16px]! sm:tracking-wide!`}
             style={{ backgroundColor: style.accent, color: style.onAccent }}
           >
-            {comingSoon ? (
-              "Coming soon"
+            {!inStock(size) ? (
+              "Sold out"
             ) : (
               <>
                 {/* Very small phones only have room for "Add" */}

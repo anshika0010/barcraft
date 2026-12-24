@@ -1,3 +1,4 @@
+import { API_ORIGIN } from "@/lib/api";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -11,7 +12,7 @@ function getImageUrl(image) {
     return image;
   }
 
-  return `https://admin.barcraftmixer.com${image.startsWith("/") ? "" : "/"}${image}`;
+  return `${API_ORIGIN}${image.startsWith("/") ? "" : "/"}${image}`;
 }
 
 function formatDate(date) {

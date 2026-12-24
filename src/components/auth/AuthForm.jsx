@@ -67,7 +67,8 @@ export default function AuthForm({ mode }) {
         await register({
           name: values.name.trim(),
           email: values.email.trim(),
-          phone: values.phone.trim(),
+          // Phone is unique on the backend: send the 10 digits, or leave it out (never "")
+          phone: values.phone.replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "") || undefined,
           password: values.password,
         });
       } else {

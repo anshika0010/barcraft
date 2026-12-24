@@ -151,9 +151,9 @@ export default function MixerSearch({ className = "", autoFocus = false, onNavig
                     className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg"
                     style={{ backgroundColor: mixer.accent }}
                   >
-                    {(mixer.image60 || mixer.image) && (
+                    {mixer.image && (
                       <Image
-                        src={mixer.image60 || mixer.image}
+                        src={mixer.image}
                         alt=""
                         fill
                         sizes="40px"

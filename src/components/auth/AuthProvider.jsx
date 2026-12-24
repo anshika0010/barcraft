@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
-import { fetchCurrentCustomer, loginCustomer, registerCustomer } from "@/lib/auth";
+import { fetchCurrentCustomer, loginCustomer, logoutCustomer, registerCustomer } from "@/lib/auth";
 
 // The signed-in customer: { token, customer } kept in localStorage so it
 // survives reloads, and shared across tabs. Read with useSyncExternalStore so
@@ -91,7 +91,11 @@ export default function AuthProvider({ children }) {
     return customer;
   }, []);
 
-  const logout = useCallback(() => sessionStore.set(null), []);
+  const logout = useCallback(() => {
+    const current = sessionStore.get()?.token;
+    sessionStore.set(null);
+    if (current) logoutCustomer(current);
+  }, []);
 
   const value = useMemo(
     () => ({ ready, customer: session?.customer || null, token: token || null, login, register, logout }),

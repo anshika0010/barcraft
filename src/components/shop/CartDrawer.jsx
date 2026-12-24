@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { useShop } from "@/components/shop/ShopProvider";
 import { PriceTag, QuantityStepper, BagIcon, WhatsAppIcon } from "@/components/shop/ui";
-import { FREE_SHIPPING_FROM, formatPrice, shippingFor } from "@/lib/pricing";
+import { formatPrice } from "@/lib/pricing";
 import { WHATSAPP_DISPLAY, orderMessage, whatsappLink } from "@/lib/whatsapp";
 
 export default function CartDrawer() {
@@ -32,8 +32,6 @@ export default function CartDrawer() {
       document.removeEventListener("keydown", onKey);
     };
   }, [cartOpen, closeCart]);
-
-  const toFreeShipping = Math.max(0, FREE_SHIPPING_FROM - subtotal);
 
   return (
     <div
@@ -88,20 +86,9 @@ export default function CartDrawer() {
           </div>
         ) : (
           <>
-            {/* Free delivery progress */}
-            <div className="border-b border-white/10 px-5 py-3 font-sf-pro text-[13px] text-white/80">
-              {toFreeShipping > 0 ? (
-                <>Add <strong className="text-brand-yellow">{formatPrice(toFreeShipping)}</strong> more for free delivery</>
-              ) : (
-                <strong className="text-brand-yellow">You&apos;ve unlocked free delivery</strong>
-              )}
-              <div className="mt-2 h-[3px] w-full bg-white/10">
-                <div
-                  className="h-full bg-brand-yellow transition-all"
-                  style={{ width: `${Math.min(100, (subtotal / FREE_SHIPPING_FROM) * 100)}%` }}
-                />
-              </div>
-            </div>
+            <p className="border-b border-white/10 px-5 py-3 font-sf-pro text-[13px] text-white/80">
+              <strong className="text-brand-yellow">Free delivery</strong> on prepaid orders
+            </p>
 
             <ul className="flex-1 divide-y divide-white/10 overflow-y-auto px-5">
               {cart.map((line) => (
@@ -159,22 +146,24 @@ export default function CartDrawer() {
                 </p>
               )}
               <p className="mt-1 text-[12px] text-white/50">
-                Online payment is coming soon. Order on WhatsApp and we&apos;ll confirm delivery with you.
+                Pay online (UPI, cards, netbanking) or choose cash on delivery at checkout.
               </p>
 
+              <Link
+                href="/checkout"
+                onClick={closeCart}
+                className="mt-4 flex h-[56px] w-full items-center justify-center bg-brand-yellow px-4 text-[15px] font-bold uppercase tracking-wider text-black transition hover:bg-white"
+              >
+                Checkout · {formatPrice(subtotal)}
+              </Link>
               <a
-                href={whatsappLink(
-                  orderMessage({ cart, subtotal, shipping: shippingFor(subtotal), total: subtotal + shippingFor(subtotal) })
-                )}
+                href={whatsappLink(orderMessage({ cart, subtotal, shipping: 0, total: subtotal }))}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 flex h-[56px] w-full items-center justify-center gap-3 bg-[#25D366] px-4 text-black transition hover:bg-[#1EBE5A]"
+                className="mt-2 flex h-[44px] w-full items-center justify-center gap-2 border border-[#25D366] px-4 text-[13px] font-bold uppercase tracking-wider text-[#25D366] transition hover:bg-[#25D366] hover:text-black"
               >
-                <WhatsAppIcon className="h-7 w-7 shrink-0" />
-                <span className="flex flex-col items-start leading-tight">
-                  <span className="text-[14px] font-bold uppercase tracking-wider">Order on WhatsApp</span>
-                  {/* <span className="text-[13px] font-semibold">{WHATSAPP_DISPLAY}</span> */}
-                </span>
+                <WhatsAppIcon className="h-5 w-5 shrink-0" />
+                Or order on WhatsApp
               </a>
               <button
                 type="button"

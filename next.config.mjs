@@ -15,6 +15,13 @@ const nextConfig = {
     ],
   },
 
+  // The browser talks to the store backend through /backend/... on this site,
+  // so there are no CORS or mixed-content (https page -> http API) problems.
+  async rewrites() {
+    const store = (process.env.STORE_API_BASE || "http://66.116.242.51:3034/api").replace(/\/+$/, "");
+    return [{ source: "/backend/:path*", destination: `${store}/:path*` }];
+  },
+
   // Wedding page moved to /booking; keep old links and search rankings working
   async redirects() {
     return [

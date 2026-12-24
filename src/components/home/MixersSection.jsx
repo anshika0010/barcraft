@@ -4,7 +4,6 @@ import Image from "next/image";
 import { useState } from "react";
 import Link from 'next/link' ;
 import BlinkitButton from "@/components/shop/BlinkitButton";
-import ComingSoonOverlay from "@/components/shop/ComingSoonOverlay";
 import ProductCardActions from "@/components/shop/ProductCardActions";
 
 
@@ -60,11 +59,8 @@ export default function MixersSection({ products = [] }) {
 function MixerCard({ flavor, index }) {
   const [selectedSize, setSelectedSize] = useState("550ml");
 
-  const selectedImage =
-    selectedSize === "50ml" && flavor.image60 ? flavor.image60 : flavor.image;
-
-  const selectedHoverImage =
-    selectedSize === "50ml" ? flavor.hoverImage60 : flavor.hoverImage;
+  const selectedImage = flavor.image;
+  const selectedHoverImage = flavor.hoverImage;
 
   return (
     // On desktop the card is as wide as its square photo (80% of the column),
@@ -145,8 +141,6 @@ function MixerCard({ flavor, index }) {
             />
           )}
         </AnimatePresence>
-        {/* 50ml isn't on sale yet */}
-        {selectedSize === "50ml" && <ComingSoonOverlay />}
       </div>
     </Link>
       <div className="mt-3 sm:mt-4 lg:mt-5">

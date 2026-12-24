@@ -12,7 +12,6 @@ const toFlavor = (product) => ({
   description: product.description,
   accent: product.accent,
   image: product.image,
-  image60: product.image60,
   hoverImage: product.hoverImage,
   sizes: product.sizes,
   slug: product.slug,

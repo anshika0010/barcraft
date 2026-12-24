@@ -1,8 +1,8 @@
+import { apiUrl } from "@/lib/api";
 import Image from "next/image";
 import Link from "next/link";
 
-const BLOGS_API =
-  "https://admin.barcraftmixer.com/barcraft/api/blogs/";
+const BLOGS_API = apiUrl("blogs/");
 
 async function getBlogs() {
   try {

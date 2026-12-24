@@ -1,39 +1,31 @@
-// Customer accounts on the BarCraft backend (/barcraft/api/customer)
-export const API_BASE = (
-  process.env.NEXT_PUBLIC_API_BASE || "https://api.barcraftmixer.com/barcraft/api"
-).replace(/\/$/, "");
+// Customer accounts on the store backend (/api/auth), through the /backend proxy
+import { fetchProfile, loginUser, logoutUser, registerUser } from "@/lib/store";
 
-async function request(path, { method = "GET", body, token } = {}) {
-  let response;
-  try {
-    response = await fetch(`${API_BASE}${path}`, {
-      method,
-      headers: {
-        ...(body ? { "Content-Type": "application/json" } : {}),
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-      body: body ? JSON.stringify(body) : undefined,
-    });
-  } catch {
-    throw Object.assign(new Error("Couldn't reach BarCraft. Check your connection and try again."), { status: 0 });
-  }
+// The backend calls the customer "user"; the site calls them "customer"
+const toCustomer = (user = {}) => ({
+  id: user.id,
+  name: user.name || "",
+  email: user.email || "",
+  phone: user.phone || "",
+  createdAt: user.createdAt,
+});
 
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok || data.success === false) {
-    throw Object.assign(new Error(data.message || "Something went wrong. Please try again."), {
-      status: response.status,
-    });
-  }
-  return data;
+export async function registerCustomer(details) {
+  const { token, user } = await registerUser(details);
+  return { token, customer: toCustomer(user) };
 }
 
-export const registerCustomer = (details) =>
-  request("/customer/register", { method: "POST", body: details });
+export async function loginCustomer(credentials) {
+  const { token, user } = await loginUser(credentials);
+  return { token, customer: toCustomer(user) };
+}
 
-export const loginCustomer = (credentials) =>
-  request("/customer/login", { method: "POST", body: credentials });
+export async function fetchCurrentCustomer(token) {
+  const { user } = await fetchProfile(token);
+  return { customer: toCustomer(user) };
+}
 
-export const fetchCurrentCustomer = (token) => request("/customer/me", { token });
+export const logoutCustomer = (token) => logoutUser(token);
 
 // Where to go after signing in: only paths on this site, never another domain
 export const safeNext = (next, fallback = "/account") =>

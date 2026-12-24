@@ -1,7 +1,8 @@
+import { apiUrl } from "@/lib/api";
 import { absoluteUrl } from "@/lib/seo";
 import { getProducts } from "@/lib/products";
 
-const BLOGS_API = "https://admin.barcraftmixer.com/barcraft/api/blogs/";
+const BLOGS_API = apiUrl("blogs/");
 
 // Rebuilt at most once an hour, so new blogs show up without a redeploy
 export const revalidate = 3600;
