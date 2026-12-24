@@ -1,4 +1,4 @@
-import { apiUrl } from "@/lib/api";
+import { getBlogPost } from "@/lib/blogs";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 
@@ -12,8 +12,6 @@ import {
   JsonLd,
 } from "@/lib/seo";
 
-const BLOGS_API = apiUrl("blogs/");
-
 const normalizeSlug = (value = "") =>
   decodeURIComponent(value)
     .trim()
@@ -21,46 +19,10 @@ const normalizeSlug = (value = "") =>
     .toLowerCase();
 
 const getBlogBySlug = cache(async (slug) => {
-  const response = await fetch(BLOGS_API, {
-    next: { revalidate: 60 },
-  });
-
-  if (!response.ok) {
-    throw new Error(`Blogs API failed: ${response.status}`);
-  }
-
-  const data = await response.json();
-
-  if (!data.success || !Array.isArray(data.blogs)) {
-    throw new Error("Invalid blogs API response");
-  }
-
-  const normalizedSlug = normalizeSlug(slug);
-
-  const blog = data.blogs.find(
-    (item) =>
-      item.status &&
-      normalizeSlug(item.slug) === normalizedSlug
-  );
-
-  if (!blog) {
-    return null;
-  }
-
-  return {
-    id: blog._id,
-    slug: blog.slug,
-    title: blog.title,
-    excerpt: blog.description,
-    image: blog.image,
-    content: blog.content,
-    // Some posts are saved as "By Barcraft Team"; the page adds its own "By"
-    author: blog.author?.replace(/^\s*by\s+/i, "").trim() || "",
-    date: blog.createdAt,
-    updatedAt: blog.updatedAt,
-    categoryId: blog.categoryId?._id,
-    category: blog.categoryId?.name || "",
-  };
+  const post = await getBlogPost(normalizeSlug(slug));
+  if (!post) return null;
+  // Some posts are saved as "By Barcraft Team"; the page adds its own "By"
+  return { ...post, author: post.author.replace(/^\s*by\s+/i, "").trim() };
 });
 
 export async function generateMetadata({ params }) {

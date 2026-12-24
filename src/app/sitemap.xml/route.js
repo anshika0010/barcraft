@@ -1,8 +1,6 @@
-import { apiUrl } from "@/lib/api";
+import { getBlogPosts } from "@/lib/blogs";
 import { absoluteUrl } from "@/lib/seo";
 import { getProducts } from "@/lib/products";
-
-const BLOGS_API = apiUrl("blogs/");
 
 // Rebuilt at most once an hour, so new blogs show up without a redeploy
 export const revalidate = 3600;
@@ -30,25 +28,14 @@ const cleanSlug = (slug = "") =>
   encodeURI(String(slug).trim().replace(/^\/+|\/+$/g, ""));
 
 async function getBlogs() {
-  try {
-    const response = await fetch(BLOGS_API, { next: { revalidate: 3600 } });
-    if (!response.ok) return [];
-
-    const data = await response.json();
-    if (!data.success || !Array.isArray(data.blogs)) return [];
-
-    const seen = new Set();
-    return data.blogs
-      .filter((blog) => blog.status && blog.slug)
-      .map((blog) => ({
-        slug: cleanSlug(blog.slug),
-        lastModified: toDate(blog.updatedAt) || toDate(blog.createdAt),
-      }))
-      .filter((blog) => blog.slug && !seen.has(blog.slug) && seen.add(blog.slug));
-  } catch (error) {
-    console.error("SITEMAP BLOG ERROR:", error);
-    return [];
-  }
+  const posts = await getBlogPosts({ revalidate: 3600 });
+  const seen = new Set();
+  return posts
+    .map((post) => ({
+      slug: cleanSlug(post.slug),
+      lastModified: toDate(post.updatedAt) || toDate(post.date),
+    }))
+    .filter((blog) => blog.slug && !seen.has(blog.slug) && seen.add(blog.slug));
 }
 
 const urlTag = ({ path, lastModified, priority }) => `<url>

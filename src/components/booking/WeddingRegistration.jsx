@@ -1,6 +1,6 @@
 "use client";
 
-import { apiUrl } from "@/lib/api";
+import { STORE_PROXY } from "@/lib/api";
 import { useEffect, useState } from "react";
 import { CalendarDays } from "lucide-react";
 
@@ -20,7 +20,8 @@ const ADD_ONS = [
   "Bartender",
 ];
 
-const BOOKING_API = apiUrl("booking");
+// Store backend, through the /backend proxy (see next.config.mjs)
+const BOOKING_API = `${STORE_PROXY}/booking`;
 
 const REQUIRED_FLAVOURS = 4;
 const MAX_GUESTS = 10000;
@@ -242,7 +243,10 @@ export default function WeddingRegistration() {
 
       if (!response.ok || !result.success) {
         throw new Error(
-          result.message || "Registration failed. Please try again."
+          result.message ||
+            (response.status === 429
+              ? "Too many attempts. Please wait a while and try again."
+              : "Registration failed. Please try again.")
         );
       }
 

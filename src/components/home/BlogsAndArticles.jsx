@@ -1,41 +1,10 @@
-import { apiUrl } from "@/lib/api";
+import { getBlogPosts } from "@/lib/blogs";
 import Image from "next/image";
 import Link from "next/link";
 
-const BLOGS_API = apiUrl("blogs/");
-
 async function getBlogs() {
-  try {
-    const response = await fetch(BLOGS_API, {
-      next: {
-        revalidate: 60,
-      },
-    });
-
-    if (!response.ok) {
-      throw new Error("Failed to fetch blogs");
-    }
-
-    const data = await response.json();
-
-    if (!data.success) {
-      return [];
-    }
-
-    return data.blogs
-      .filter((blog) => blog.status)
-      .map((blog) => ({
-        id: blog._id,
-        slug: blog.slug,
-        title: blog.title,
-        excerpt: blog.description,
-        image: blog.image || "/not-found.png",
-      }))
-      .slice(0, 3);
-  } catch (error) {
-    console.error("BLOG API ERROR:", error);
-    return [];
-  }
+  const posts = await getBlogPosts({ limit: 3 });
+  return posts.map((post) => ({ ...post, image: post.image || "/not-found.png" }));
 }
 
 export default async function BlogsAndArticles() {
