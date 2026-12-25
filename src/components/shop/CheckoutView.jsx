@@ -20,6 +20,7 @@ import {
   verifyPayment,
 } from "@/lib/store";
 import { payWithRazorpay } from "@/lib/razorpay";
+import PaymentSuccess from "@/components/shop/PaymentSuccess";
 
 // Checkout on the store backend. The customer must be signed in (orders
 // belong to an account). Two steps:
@@ -135,6 +136,7 @@ export default function CheckoutView() {
   const [error, setError] = useState("");
   // Set once the order is paid, so the "empty cart" screen doesn't flash before the redirect
   const [placed, setPlaced] = useState(false);
+  const [successOrder, setSuccessOrder] = useState(null);
 
   const totals = orderTotals(subtotal, method);
   const selectedAddress = addresses?.find((address) => address.id === addressId) || null;
@@ -222,12 +224,16 @@ export default function CheckoutView() {
 
       const { order: placedOrder } = await verifyPayment(token, payment);
 
-      setPlaced(true);
+      setSuccessOrder(placedOrder);
       if (buyingNow) clearBuyNow();
       else shop.clearCart();
-      router.replace(
-        placedOrder?.id ? `/account/orders/${placedOrder.id}?placed=1` : "/account/orders?placed=1"
-      );
+      setTimeout(() => {
+        router.replace(
+          placedOrder?.id
+            ? `/account/orders/${placedOrder.id}?placed=1`
+            : "/account/orders?placed=1"
+        );
+      }, 5000);
     } catch (err) {
       setBusy(false);
       if (handleAuthError(err)) return;
@@ -242,12 +248,8 @@ export default function CheckoutView() {
   // Cart and session are read in the browser; render nothing until they're loaded
   if (!hydrated || !auth.ready) return null;
 
-  if (placed) {
-    return (
-      <div className="mx-auto max-w-[1380px] font-sf-pro text-white">
-        <p className="text-[17px]">Payment received. Opening your order…</p>
-      </div>
-    );
+  if (successOrder) {
+    return <PaymentSuccess order={successOrder} />;
   }
 
   if (lines.length === 0) {
@@ -271,7 +273,17 @@ export default function CheckoutView() {
 
   return (
     <div className="mx-auto max-w-[1380px] text-white">
-      <Heading />
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <Heading />
+        {!busy && (
+          <Link
+            href="/mixers"
+            className="font-sf-pro text-[13px] text-white/50 underline-offset-4 transition hover:text-white hover:underline"
+          >
+            ← Continue shopping
+          </Link>
+        )}
+      </div>
 
       {customer && (
         <ol className="mt-6 flex items-center gap-3 font-sf-pro text-[13px] font-semibold uppercase tracking-wider">
@@ -333,11 +345,10 @@ export default function CheckoutView() {
                       {addresses.map((address) => (
                         <label
                           key={address.id}
-                          className={`flex cursor-pointer gap-3 border p-4 transition ${
-                            address.id === addressId && !addingAddress
-                              ? "border-brand-yellow bg-brand-yellow/5"
-                              : "border-white/20 hover:border-white/50"
-                          }`}
+                          className={`flex cursor-pointer gap-3 border p-4 transition ${address.id === addressId && !addingAddress
+                            ? "border-brand-yellow bg-brand-yellow/5"
+                            : "border-white/20 hover:border-white/50"
+                            }`}
                         >
                           <input
                             type="radio"
@@ -440,11 +451,10 @@ export default function CheckoutView() {
                 {PAYMENT_METHODS.map((option) => (
                   <label
                     key={option.id}
-                    className={`flex cursor-pointer gap-3 border p-4 transition ${
-                      method === option.id
-                        ? "border-brand-yellow bg-brand-yellow/5"
-                        : "border-white/20 hover:border-white/50"
-                    }`}
+                    className={`flex cursor-pointer gap-3 border p-4 transition ${method === option.id
+                      ? "border-brand-yellow bg-brand-yellow/5"
+                      : "border-white/20 hover:border-white/50"
+                      }`}
                   >
                     <input
                       type="radio"
@@ -726,9 +736,8 @@ function Field({ id, label, error, className = "", children }) {
   const control = cloneElement(children, {
     "aria-invalid": Boolean(error),
     "aria-describedby": error ? `checkout-${id}-error` : undefined,
-    className: `h-[48px] w-full border bg-black px-3 text-[16px] text-white outline-none transition placeholder:text-white/30 focus:border-brand-yellow ${
-      error ? "border-red-400" : "border-white/40"
-    }`,
+    className: `h-[48px] w-full border bg-black px-3 text-[16px] text-white outline-none transition placeholder:text-white/30 focus:border-brand-yellow ${error ? "border-red-400" : "border-white/40"
+      }`,
   });
 
   return (

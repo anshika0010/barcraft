@@ -6,6 +6,24 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useShop } from "@/components/shop/ShopProvider";
 
+const CARD = "rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.07] to-white/[0.01] shadow-[0_20px_50px_rgba(0,0,0,0.35)]";
+const TILE = `${CARD} flex w-full cursor-pointer items-center gap-4 p-4 text-left transition hover:border-brand-yellow/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-yellow`;
+
+function TileContent({ icon, title, note }) {
+  return (
+    <>
+      <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-yellow/15 text-[20px]">
+        {icon}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[16px] font-bold">{title}</span>
+        <span className="block text-[13px] text-white/55">{note}</span>
+      </span>
+      <span aria-hidden="true" className="text-[22px] text-brand-yellow">›</span>
+    </>
+  );
+}
+
 export default function AccountView() {
   const { ready, customer, logout } = useAuth();
   const { cartCount, wishlistCount, openCart } = useShop();
@@ -24,83 +42,68 @@ export default function AccountView() {
     ? new Date(customer.createdAt).toLocaleDateString("en-IN", { month: "long", year: "numeric" })
     : null;
 
+  const details = [
+    ["Email", customer.email],
+    ["Mobile", customer.phone],
+    ["Member since", since],
+  ].filter(([, value]) => value);
+
   return (
-    <div className="mx-auto max-w-[900px] text-white">
+    <div className="mx-auto max-w-[900px] px-4 pb-16 font-sf-pro text-white">
       <h1 className="font-movault text-[48px] uppercase leading-none text-brand-yellow sm:text-[64px] lg:text-[80px]">
         My account
       </h1>
-      <p className="mt-3 font-sf-pro text-[17px] text-white/70">Hi {customer.name.split(" ")[0] || "there"}, good to see you.</p>
+      <p className="mt-3 text-[17px] text-white/70">
+        Hi {customer.name.split(" ")[0] || "there"}, good to see you.
+      </p>
 
-      <div className="mt-8 grid grid-cols-1 gap-5 font-sf-pro md:grid-cols-2">
-        <section className="border border-white/15 p-5">
-          <h2 className="text-[13px] font-bold uppercase tracking-wider text-white/60">Your details</h2>
-          <dl className="mt-4 space-y-3 text-[15px]">
-            <div>
-              <dt className="text-[12px] text-white/50">Name</dt>
-              <dd className="font-semibold">{customer.name}</dd>
-            </div>
-            <div>
-              <dt className="text-[12px] text-white/50">Email</dt>
-              <dd className="break-all font-semibold">{customer.email}</dd>
-            </div>
-            {customer.phone && (
-              <div>
-                <dt className="text-[12px] text-white/50">Mobile</dt>
-                <dd className="font-semibold">{customer.phone}</dd>
-              </div>
-            )}
-            {since && (
-              <div>
-                <dt className="text-[12px] text-white/50">Member since</dt>
-                <dd className="font-semibold">{since}</dd>
-              </div>
-            )}
-          </dl>
-        </section>
-
-        <section className="flex flex-col border border-white/15 p-5">
-          <h2 className="text-[13px] font-bold uppercase tracking-wider text-white/60">Shopping</h2>
-          <div className="mt-4 flex flex-col gap-3">
-            <button
-              type="button"
-              onClick={openCart}
-              className="flex h-[48px] cursor-pointer items-center justify-between border border-white/40 px-4 text-[15px] font-semibold transition hover:border-brand-yellow hover:text-brand-yellow"
-            >
-              Cart <span className="text-white/60">{cartCount} {cartCount === 1 ? "item" : "items"}</span>
-            </button>
-            <Link
-              href="/account/orders"
-              className="flex h-[48px] items-center justify-between border border-white/40 px-4 text-[15px] font-semibold transition hover:border-brand-yellow hover:text-brand-yellow"
-            >
-              My orders <span className="text-white/60">Track &amp; cancel</span>
-            </Link>
-            <Link
-              href="/wishlist"
-              className="flex h-[48px] items-center justify-between border border-white/40 px-4 text-[15px] font-semibold transition hover:border-brand-yellow hover:text-brand-yellow"
-            >
-              Wishlist <span className="text-white/60">{wishlistCount} saved</span>
-            </Link>
-            <Link
-              href="/mixers"
-              className="flex h-[48px] items-center justify-center bg-brand-yellow text-[14px] font-bold uppercase tracking-wider text-black transition hover:bg-white"
-            >
-              Shop mixers
-            </Link>
+      <div className="mt-8 grid grid-cols-1 items-start gap-5 md:grid-cols-[320px_minmax(0,1fr)]">
+        <section className={`${CARD} p-5`}>
+          <div className="flex items-center gap-4">
+            <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-yellow text-[22px] font-bold uppercase text-black">
+              {customer.name.trim().charAt(0) || "B"}
+            </span>
+            <h2 className="min-w-0 break-words text-[18px] font-bold">{customer.name}</h2>
           </div>
+          <dl className="mt-5 divide-y divide-white/10 border-t border-white/10">
+            {details.map(([label, value]) => (
+              <div key={label} className="py-3">
+                <dt className="text-[12px] text-white/50">{label}</dt>
+                <dd className="break-all text-[15px] font-semibold">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <button
+            type="button"
+            onClick={() => {
+              signingOut.current = true;
+              logout();
+              router.replace("/");
+            }}
+            className="mt-2 w-full cursor-pointer rounded-full border border-white/25 py-3 text-[13px] font-semibold uppercase tracking-wider transition hover:border-red-300 hover:text-red-300"
+          >
+            Sign out
+          </button>
         </section>
-      </div>
 
-      <button
-        type="button"
-        onClick={() => {
-          signingOut.current = true;
-          logout();
-          router.replace("/");
-        }}
-        className="mt-8 cursor-pointer border border-white/40 px-6 py-3 font-sf-pro text-[14px] font-semibold uppercase tracking-wider transition hover:border-red-300 hover:text-red-300"
-      >
-        Sign out
-      </button>
+        <div className="space-y-3">
+          <Link href="/account/orders" className={TILE}>
+            <TileContent icon="📦" title="My orders" note="Track and cancel" />
+          </Link>
+          <button type="button" onClick={openCart} className={TILE}>
+            <TileContent icon="🛒" title="Cart" note={`${cartCount} ${cartCount === 1 ? "item" : "items"}`} />
+          </button>
+          <Link href="/wishlist" className={TILE}>
+            <TileContent icon="❤️" title="Wishlist" note={`${wishlistCount} saved`} />
+          </Link>
+          <Link
+            href="/mixers"
+            className="flex h-[52px] items-center justify-center rounded-full bg-brand-yellow text-[14px] font-bold uppercase tracking-wider text-black transition hover:bg-white"
+          >
+            Shop mixers
+          </Link>
+        </div>
+      </div>
     </div>
   );
 }
