@@ -21,6 +21,7 @@ import {
 } from "@/lib/store";
 import { payWithRazorpay } from "@/lib/razorpay";
 import PaymentSuccess from "@/components/shop/PaymentSuccess";
+import PaymentVerifying from "@/components/shop/PaymentVerify";
 
 // Checkout on the store backend. The customer must be signed in (orders
 // belong to an account). Two steps:
@@ -134,9 +135,9 @@ export default function CheckoutView() {
   const [method, setMethod] = useState("Razorpay");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  // Set once the order is paid, so the "empty cart" screen doesn't flash before the redirect
-  const [placed, setPlaced] = useState(false);
   const [successOrder, setSuccessOrder] = useState(null);
+  const [verifying, setVerifying] = useState(false);
+const [unverified, setUnverified] = useState(false);
 
   const totals = orderTotals(subtotal, method);
   const selectedAddress = addresses?.find((address) => address.id === addressId) || null;
@@ -188,6 +189,7 @@ export default function CheckoutView() {
     if (!selectedAddress || busy) return;
     setBusy(true);
     setError("");
+    let paid = false;
     try {
       // Current ids, stock and prices from the backend
       const resolved = await resolveLines(lines);
@@ -222,7 +224,10 @@ export default function CheckoutView() {
           method === "COD" ? `Advance for order ${order.orderNumber}` : `Order ${order.orderNumber}`,
       });
 
+       paid = true;
+      setVerifying(true);
       const { order: placedOrder } = await verifyPayment(token, payment);
+      setVerifying(false);
 
       setSuccessOrder(placedOrder);
       if (buyingNow) clearBuyNow();
@@ -566,6 +571,8 @@ export default function CheckoutView() {
           </dl>
         </aside>
       </div>
+
+      {verifying && <PaymentVerifying amount={totals.payNow} />}
     </div>
   );
 }
