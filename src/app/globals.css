@@ -1,3 +1,4 @@
+
 @import "tailwindcss";
 
 /* ========================================
@@ -7,7 +8,7 @@
 @font-face {
   font-family: "Movault";
   src: url("/fonts/Movault-Regular.otf") format("opentype");
-  font-weight: 300;
+  font-weight: 300 900;
   font-style: normal;
   font-display: swap;
 }
@@ -16,7 +17,7 @@
   font-family: "SF Pro Display";
   src: url("/fonts/sf-pro-display/SFPRODISPLAYREGULAR.OTF")
     format("opentype");
-  font-weight: 300;
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
@@ -25,7 +26,7 @@
   font-family: "SF Pro Display";
   src: url("/fonts/sf-pro-display/SFPRODISPLAYMEDIUM.OTF")
     format("opentype");
-  font-weight: 400;
+  font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
@@ -34,20 +35,10 @@
   font-family: "SF Pro Display";
   src: url("/fonts/sf-pro-display/SFPRODISPLAYBOLD.OTF")
     format("opentype");
-  font-weight: 400;
+  font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
-
-/* @font-face {
-  font-family: "SF Pro Display";
-  src: url("/fonts/sf-pro-display/SFPRODISPLAYBLACKITALIC.OTF")
-    format("opentype");
-  font-weight: 900;
-  font-style: italic;
-  font-display: swap;
-} */
-
 
 /* ========================================
    GLOBAL THEME
@@ -56,10 +47,8 @@
 :root {
   --background: #000000;
   --foreground: #ffffff;
-
   --brand-yellow: #ffd400;
 }
-
 
 /* ========================================
    TAILWIND THEME
@@ -74,14 +63,17 @@
   --font-sf-pro: "SF Pro Display", sans-serif;
 }
 
+/* ========================================
+   OUTLINE TEXT
+======================================== */
+
 .outline-yellow {
   color: transparent;
   -webkit-text-stroke: 1.5px var(--brand-yellow);
 }
 
-
 /* ========================================
-   GLOBAL
+   GLOBAL STYLES
 ======================================== */
 
 * {
@@ -102,8 +94,6 @@ body {
   color: var(--foreground);
   overflow-x: hidden;
 }
-
-
 
 /* =========================================================
    POURED & PRAISED PAGE TRANSITIONS
@@ -213,9 +203,9 @@ body {
   animation: reviewPreviousFromTop 750ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-
-/* hello */
-
+/* =========================================================
+   SCREWDRIVER LABEL ANIMATION
+========================================================= */
 
 @keyframes screwdriverLabelScroll {
   0% {
@@ -239,71 +229,381 @@ body {
   }
 }
 
+/* =========================================================
+   BLOG DETAIL
+========================================================= */
 
+.blog-content {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  color: rgba(255, 255, 255, 0.9);
+  font-family: "SF Pro Display", sans-serif;
+  font-size: 18px;
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
 
-/* blog detail css */
+/* Prevent content from overflowing */
+
+.blog-content * {
+  box-sizing: border-box;
+}
+
+/* HEADINGS */
 
 .blog-content h1,
 .blog-content h2,
 .blog-content h3,
 .blog-content h4 {
-  margin-top: 2rem;
-  margin-bottom: 1rem;
+  font-family: "Movault", sans-serif;
+  font-weight: 400;
   text-transform: uppercase;
-  line-height: 0.9;
-  color: #ffd400;
+  line-height: 1.2;
+  color: var(--brand-yellow);
+  margin-top: 30px;
+  margin-bottom: 18px;
+}
+
+.blog-content h1 {
+  font-size: 40px;
 }
 
 .blog-content h2 {
-  font-size: 5.5rem;
+  font-size: 32px;
 }
 
 .blog-content h3 {
-  font-size: 4rem;
+  font-size: 25px;
 }
+
+.blog-content h4 {
+  font-size: 20px;
+}
+
+/* PARAGRAPHS */
 
 .blog-content p {
-  margin-bottom: 1.25rem;
+  font-family: "SF Pro Display", sans-serif;
+  font-size: 17px;
+  line-height: 1.75;
+  margin-top: 0;
+  margin-bottom: 20px;
+  color: rgba(255, 255, 255, 0.85);
 }
 
-.blog-content strong {
+/* BOLD */
+
+.blog-content strong,
+.blog-content b {
   color: #ffffff;
   font-weight: 700;
 }
 
+/* LINKS */
+
 .blog-content a {
-  color: #ffd400;
+  color: var(--brand-yellow);
   text-decoration: underline;
   text-underline-offset: 3px;
+  transition: opacity 0.3s ease;
 }
+
+.blog-content a:hover {
+  opacity: 0.7;
+}
+
+/* =========================================================
+   BLOG TABLE
+========================================================= */
+
+.blog-content table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  border-spacing: 0;
+  margin: 25px 0 35px;
+  font-family: "SF Pro Display", sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.blog-content thead {
+  background: #171717;
+}
+
+.blog-content th {
+  color: var(--brand-yellow);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--brand-yellow);
+  white-space: nowrap;
+}
+
+.blog-content td {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 14px;
+  line-height: 1.6;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  vertical-align: top;
+  min-width: 130px;
+}
+
+.blog-content tr:hover td {
+  background: rgba(255, 212, 0, 0.04);
+}
+
+/* =========================================================
+   BLOG LISTS
+========================================================= */
 
 .blog-content ul,
 .blog-content ol {
-  margin: 1.25rem 0 1.5rem;
-  padding-left: 1.5rem;
+  margin: 20px 0 25px;
+  padding-left: 25px;
 }
 
 .blog-content li {
-  margin-bottom: 0.6rem;
+  margin-bottom: 10px;
+  padding-left: 5px;
+  font-size: 16px;
+  line-height: 1.7;
 }
+
+.blog-content ul li::marker,
+.blog-content ol li::marker {
+  color: var(--brand-yellow);
+}
+
+/* =========================================================
+   BLOG IMAGES
+========================================================= */
 
 .blog-content img {
   display: block;
-  width: 100%;
+  max-width: 100%;
+  width: auto;
   height: auto;
-  margin: 2rem 0;
+  margin: 25px 0;
+  object-fit: contain;
 }
 
+/* =========================================================
+   BLOCKQUOTE
+========================================================= */
+
 .blog-content blockquote {
-  margin: 2rem 0;
-  border-left: 3px solid #ffd400;
-  padding-left: 1.25rem;
+  margin: 30px 0;
+  border-left: 3px solid var(--brand-yellow);
+  padding: 15px 20px;
+  background: rgba(255, 212, 0, 0.04);
   color: rgba(255, 255, 255, 0.7);
   font-style: italic;
 }
 
+/* =========================================================
+   HORIZONTAL LINE
+========================================================= */
+
 .blog-content hr {
-  margin: 2.5rem 0;
+  margin: 35px 0;
   border: 0;
   border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+/* =========================================================
+   CODE BLOCKS
+========================================================= */
+
+.blog-content pre {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 20px;
+  background: #151515;
+  border: 1px solid #333;
+  margin: 25px 0;
+}
+
+.blog-content code {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   BLOG RESPONSIVE - TABLET
+========================================================= */
+
+@media (max-width: 900px) {
+  .blog-content h1 {
+    font-size: 34px;
+  }
+
+  .blog-content h2 {
+    font-size: 29px;
+  }
+
+  .blog-content h3 {
+    font-size: 23px;
+  }
+}
+
+/* =========================================================
+   BLOG RESPONSIVE - MOBILE
+========================================================= */
+
+@media (max-width: 640px) {
+  .blog-content {
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  .blog-content h1 {
+    font-size: 30px;
+    line-height: 1.2;
+  }
+
+  .blog-content h2 {
+    font-size: 25px;
+    line-height: 1.3;
+  }
+
+  .blog-content h3 {
+    font-size: 21px;
+    line-height: 1.4;
+  }
+
+  .blog-content h4 {
+    font-size: 18px;
+  }
+
+  .blog-content p {
+    font-size: 15px;
+    line-height: 1.7;
+    margin-bottom: 16px;
+  }
+
+  .blog-content li {
+    font-size: 15px;
+  }
+
+  .blog-content table {
+    min-width: 550px;
+    font-size: 13px;
+  }
+
+  .blog-content th,
+  .blog-content td {
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+
+  .blog-content img {
+    width: 100%;
+    height: auto;
+    margin: 20px 0;
+  }
+
+  .blog-content blockquote {
+    padding: 12px 15px;
+    margin: 20px 0;
+  }
+
+  .blog-content pre {
+    padding: 14px;
+  }
+}
+
+
+/* =========================================
+   BLOG TABLE RESPONSIVE FIX
+========================================= */
+
+.blog-content {
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.blog-table-wrapper {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin: 25px 0 35px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #ffd400 #222;
+}
+
+.blog-table-wrapper table {
+  display: table;
+  width: 100%;
+  min-width: 650px;
+  max-width: none;
+  border-collapse: collapse;
+  table-layout: auto;
+  margin: 0;
+}
+
+.blog-table-wrapper th {
+  background: #171717;
+  color: #ffd400;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  padding: 14px 16px;
+  border-bottom: 1px solid #ffd400;
+  white-space: nowrap;
+}
+
+.blog-table-wrapper td {
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.6;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.2);
+  vertical-align: top;
+  min-width: 120px;
+}
+
+@media (max-width: 640px) {
+  .blog-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .blog-table-wrapper table {
+    width: 650px;
+    min-width: 650px;
+  }
+
+  .blog-table-wrapper th,
+  .blog-table-wrapper td {
+    font-size: 14px;
+    padding: 12px;
+  }
+}
+
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .review-page-current-up,
+  .review-page-next,
+  .review-page-current-down,
+  .review-page-previous {
+    animation: none;
+  }
 }
