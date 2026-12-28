@@ -5,7 +5,7 @@ import Link from "next/link";
 
 import { motion } from "framer-motion";
 
-const MARQUEE_TEXT = "2 SERVE BOTTLE";
+const MARQUEE_TEXT = "22-25 SERVE BOTTLE";
 
 // Both bottle PNGs are 1024x1536 (2:3). Sizing lives ONLY here —
 // the <img> tags below fill this box (object-contain), so this
@@ -139,7 +139,7 @@ export default function TwoServeBottle() {
             "
           >
             Crafted for intimate moments and effortless entertaining, our
-            2-serve cocktail mixer bottles bring bar-inspired flavour to your
+            22-25 serve cocktail mixer bottles bring bar-inspired flavour to your
             glass. Just pour, mix, and enjoy a perfectly balanced cocktail made
             for sharing.
           </p>
