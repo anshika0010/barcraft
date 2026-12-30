@@ -6,9 +6,8 @@ import { cloneElement, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useShop } from "@/components/shop/ShopProvider";
-import { QuantityStepper, WhatsAppIcon } from "@/components/shop/ui";
+import { QuantityStepper } from "@/components/shop/ui";
 import { COD_ADVANCE_PERCENT, COD_FEE, formatPrice, orderTotals } from "@/lib/pricing";
-import { orderMessage, whatsappLink } from "@/lib/whatsapp";
 import { clampQty, clearBuyNow, loadBuyNow, saveBuyNow } from "@/lib/buyNow";
 import {
   createAddress,
@@ -24,14 +23,13 @@ import PhoneVerify from "@/components/shop/PhoneVerify";
 import { tenDigits } from "@/components/auth/useOtp";
 import PaymentSuccess from "@/components/shop/PaymentSuccess";
 import PaymentVerifying from "@/components/shop/PaymentVerify";
+import { TrashIcon } from "lucide-react";
 
-// Checkout on the store backend, signed in or as a guest. Two steps:
-//   1. Delivery address: pick a saved address or add a new one (/api/address).
-//      Guests type an address and verify their mobile number by OTP; the token
-//      from that goes with the order. Changing the number means verifying again.
-//   2. Payment: pay online, or cash on delivery with a small advance paid online.
-//      The cart is copied to the backend, the backend creates the order and a
-//      Razorpay order, Razorpay takes the payment, and the backend verifies it.
+// Checkout on the store backend, signed in or as a guest. One page:
+//   Delivery address first, payment method below it, then one Pay button.
+//   Signed-in customers pick a saved address or add one (/api/address).
+//   Guests type an address and verify their mobile number by OTP; the token
+//   from that goes with the order. Changing the number means verifying again.
 // "Buy now" on a product page opens /checkout?buy=now with just that item; the
 // cart is left as it is and isn't part of that order.
 
@@ -50,7 +48,6 @@ const STATES = [
 const EMPTY_ADDRESS = {
   fullName: "",
   mobile: "",
-  email: "",
   addressLine1: "",
   landmark: "",
   city: "",
@@ -70,7 +67,6 @@ const savedDetails = (customer) => {
     ...EMPTY_ADDRESS,
     fullName: old.name || customer?.name || "",
     mobile: old.phone || customer?.phone || "",
-    email: old.email || customer?.email || "",
     addressLine1: old.address || "",
     landmark: old.landmark || "",
     city: old.city || "",
@@ -84,8 +80,6 @@ function validateAddress(values) {
   const errors = {};
   if (values.fullName.trim().length < 2) errors.fullName = "Enter your full name.";
   if (!/^[6-9]\d{9}$/.test(tenDigits(values.mobile))) errors.mobile = "Enter a 10-digit mobile number.";
-  if (values.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim()))
-    errors.email = "Enter a valid email address.";
   if (values.addressLine1.trim().length < 6) errors.addressLine1 = "Enter your house number and street.";
   if (!values.city.trim()) errors.city = "Enter your city.";
   if (!values.state) errors.state = "Choose your state.";
@@ -127,32 +121,26 @@ export default function CheckoutView() {
   const subtotal = buyingNow ? buyItem.price * buyItem.qty : shop.subtotal;
   const savings = buyingNow ? (buyItem.mrp ? (buyItem.mrp - buyItem.price) * buyItem.qty : 0) : shop.savings;
   const itemCount = (list) => list.reduce((sum, line) => sum + line.qty, 0);
-  const checkoutPath = buyingNow ? "/checkout?buy=now" : "/checkout";
 
-  const [step, setStep] = useState("address");
   const [addresses, setAddresses] = useState(null); // null while loading
   const [addressId, setAddressId] = useState(null);
   const [addingAddress, setAddingAddress] = useState(false);
-  // Guest checkout: the typed address, and { phone, token } once the number is verified
-  const [guestAddress, setGuestAddress] = useState(null);
+  // Guest checkout: { phone, token } once the number is verified
   const [verification, setVerification] = useState(null);
   const [method, setMethod] = useState("Razorpay");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [successOrder, setSuccessOrder] = useState(null);
   const [verifying, setVerifying] = useState(false);
-const [unverified, setUnverified] = useState(false);
 
   const totals = orderTotals(subtotal, method);
   const guest = !customer;
-  const guestVerified = Boolean(verification && guestAddress && verification.phone === guestAddress.mobile);
-  // Where this order goes; null until it can be placed
+  // Saved address for signed-in customers; guests type theirs into the form
   const selectedAddress = guest
-    ? (guestVerified ? guestAddress : null)
+    ? null
     : addresses?.find((address) => address.id === addressId) || null;
-  const onPayment = step === "payment" && Boolean(selectedAddress);
 
-  // Signed out (or session expired): back to the address step, as a guest
+  // Signed out (or session expired): carry on as a guest
   const handleAuthError = (err) => {
     if (err?.status === 401) {
       auth.logout();
@@ -195,17 +183,16 @@ const [unverified, setUnverified] = useState(false);
     saveBuyNow(next);
   };
 
-  const pay = async () => {
-    if (!selectedAddress || busy) return;
+  const pay = async (address) => {
+    if (!address || busy) return;
     setBusy(true);
     setError("");
-    let paid = false;
     try {
       // Current ids, stock and prices from the backend
       const resolved = await resolveLines(lines);
       const deliverTo = guest
-        ? { guestAddress, phoneVerificationToken: verification.token }
-        : { addressId: selectedAddress.id };
+        ? { guestAddress: address, phoneVerificationToken: verification.token }
+        : { addressId: address.id };
 
       let order;
       if (buyingNow) {
@@ -232,12 +219,11 @@ const [unverified, setUnverified] = useState(false);
 
       const payment = await payWithRazorpay(order, {
         customer,
-        address: selectedAddress,
+        address,
         description:
           method === "COD" ? `Advance for order ${order.orderNumber}` : `Order ${order.orderNumber}`,
       });
 
-       paid = true;
       setVerifying(true);
       const { order: placedOrder } = await verifyPayment(token, payment);
       setVerifying(false);
@@ -254,13 +240,11 @@ const [unverified, setUnverified] = useState(false);
         );
       }, 5000);
     } catch (err) {
+      setVerifying(false);
       setBusy(false);
       if (handleAuthError(err)) return;
       // The verification expired (30 minutes): verify the number again
-      if (err.code === "PHONE_NOT_VERIFIED") {
-        setVerification(null);
-        setStep("address");
-      }
+      if (err.code === "PHONE_NOT_VERIFIED") setVerification(null);
       if (err.dismissed && !err.failed) {
         setError("Payment cancelled. You haven't been charged. You can try again.");
       } else {
@@ -293,7 +277,53 @@ const [unverified, setUnverified] = useState(false);
     );
   }
 
-  const whatsappHref = whatsappLink(orderMessage({ cart: lines, subtotal, shipping: 0, total: subtotal }));
+  const payLabel = busy
+    ? "Processing…"
+    : method === "COD"
+      ? `Pay ${formatPrice(totals.payNow)} advance`
+      : `Pay ${formatPrice(totals.payNow)}`;
+
+  const paymentSection = (
+    <div className="space-y-4">
+      <fieldset className="space-y-3" disabled={busy}>
+        <legend className="mb-3 text-[13px] font-bold uppercase tracking-wider text-white/60">
+          Payment method
+        </legend>
+        {PAYMENT_METHODS.map((option) => (
+          <label
+            key={option.id}
+            className={`flex cursor-pointer gap-3 border p-4 transition ${method === option.id
+              ? "border-brand-yellow bg-brand-yellow/5"
+              : "border-white/20 hover:border-white/50"
+              }`}
+          >
+            <input
+              type="radio"
+              name="payment"
+              checked={method === option.id}
+              onChange={() => setMethod(option.id)}
+              className="mt-1 accent-[#FFD400]"
+            />
+            <span>
+              <span className="block text-[16px] font-semibold">{option.title}</span>
+              <span className="mt-1 block text-[14px] leading-[1.45] text-white/70">{option.note}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+
+      <p className="text-[13px] leading-[1.5] text-white/60">
+        Payments are processed securely by Razorpay. The amount shown in the Razorpay window is
+        the amount you&apos;ll be charged.
+      </p>
+
+      {error && (
+        <p role="alert" className="border border-red-400/60 bg-red-500/10 p-4 text-[15px] text-red-200">
+          {error}
+        </p>
+      )}
+    </div>
+  );
 
   return (
     <div className="mx-auto max-w-[1380px] text-white">
@@ -309,12 +339,6 @@ const [unverified, setUnverified] = useState(false);
         )}
       </div>
 
-      <ol className="mt-6 flex items-center gap-3 font-sf-pro text-[13px] font-semibold uppercase tracking-wider">
-        <li className={onPayment ? "text-white/60" : "text-brand-yellow"}>1. Delivery address</li>
-        <li aria-hidden="true" className="text-white/30">—</li>
-        <li className={onPayment ? "text-brand-yellow" : "text-white/60"}>2. Payment</li>
-      </ol>
-
       {/* Make it clear what's in this order when it isn't the whole cart */}
       {buyingNow && (
         <div className="mt-6 flex flex-col gap-3 border border-brand-yellow/60 bg-brand-yellow/10 p-4 font-sf-pro sm:flex-row sm:items-center sm:justify-between">
@@ -323,18 +347,16 @@ const [unverified, setUnverified] = useState(false);
             {cart.length > 0 && (
               <>
                 {" "}The {itemCount(cart)} {itemCount(cart) === 1 ? "item" : "items"} in your cart{" "}
-                {cart.length === 1 ? "isn't" : "aren't"} included and will stay there.
+                {itemCount(cart) === 1 ? "isn't" : "aren't"} included and will stay there.
               </>
             )}
           </p>
           {cart.length > 0 && (
             <button
               type="button"
-              onClick={() => {
-                setStep("address");
-                router.replace("/checkout");
-              }}
-              className="shrink-0 cursor-pointer self-start border border-white/60 px-4 py-2 text-[13px] font-semibold uppercase tracking-wider transition hover:border-brand-yellow hover:text-brand-yellow sm:self-auto"
+              disabled={busy}
+              onClick={() => router.replace("/checkout")}
+              className="shrink-0 cursor-pointer self-start border border-white/60 px-4 py-2 text-[13px] font-semibold uppercase tracking-wider transition hover:border-brand-yellow hover:text-brand-yellow disabled:opacity-40 sm:self-auto"
             >
               Check out cart instead
             </button>
@@ -343,187 +365,102 @@ const [unverified, setUnverified] = useState(false);
       )}
 
       <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-14">
-        {/* ============== LEFT: STEP CONTENT ============== */}
+        {/* ============== LEFT: ADDRESS, THEN PAYMENT ============== */}
         <div className="font-sf-pro">
-          {error && (
-            <p role="alert" className="mb-6 border border-red-400/60 bg-red-500/10 p-4 text-[15px] text-red-200">
-              {error}
-            </p>
-          )}
-
-          {guest && !onPayment ? (
-            <div className="space-y-5">
-              <SignInPrompt next={checkoutPath} whatsappHref={whatsappHref} />
-              <AddressForm
-                title="Guest checkout"
-                initial={guestAddress ? { ...EMPTY_ADDRESS, ...guestAddress } : savedDetails(null)}
-                verification={verification}
-                onVerification={setVerification}
-                requireVerified
-                onSave={async (values) => {
-                  setGuestAddress(values);
-                  setError("");
-                  setStep("payment");
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }}
-              />
-            </div>
-          ) : !onPayment ? (
-            <div className="space-y-5">
-              {addresses === null ? (
-                <p className="text-[15px] text-white/70">Loading your addresses…</p>
-              ) : (
-                <>
-                  {addresses.length > 0 && (
-                    <fieldset className="space-y-3">
-                      <legend className="mb-3 text-[13px] font-bold uppercase tracking-wider text-white/60">
-                        Deliver to
-                      </legend>
-                      {addresses.map((address) => (
-                        <label
-                          key={address.id}
-                          className={`flex cursor-pointer gap-3 border p-4 transition ${address.id === addressId && !addingAddress
-                            ? "border-brand-yellow bg-brand-yellow/5"
-                            : "border-white/20 hover:border-white/50"
-                            }`}
-                        >
-                          <input
-                            type="radio"
-                            name="address"
-                            checked={address.id === addressId && !addingAddress}
-                            onChange={() => {
-                              setAddressId(address.id);
-                              setAddingAddress(false);
-                            }}
-                            className="mt-1 accent-[#FFD400]"
-                          />
-                          <span className="min-w-0">
-                            <span className="block text-[16px] font-semibold">
-                              {address.fullName}
-                              <span className="ml-2 text-[12px] font-semibold uppercase tracking-wider text-white/50">
-                                {address.addressType}
-                              </span>
-                            </span>
-                            <span className="mt-1 block text-[14px] leading-[1.45] text-white/75">
-                              {addressText(address)}
-                            </span>
-                            <span className="mt-1 block text-[14px] text-white/75">{address.mobile}</span>
-                          </span>
-                        </label>
-                      ))}
-                    </fieldset>
-                  )}
-
-                  {addingAddress ? (
-                    <AddressForm
-                      initial={savedDetails(customer)}
-                      onCancel={addresses.length ? () => setAddingAddress(false) : null}
-                      onSave={async (values) => {
-                        try {
-                          const saved = await createAddress(token, values);
-                          setAddresses((list) => [...(list || []), saved]);
-                          setAddressId(saved.id);
-                          setAddingAddress(false);
-                          setStep("payment");
-                          window.scrollTo({ top: 0, behavior: "smooth" });
-                        } catch (err) {
-                          if (!handleAuthError(err)) throw err;
-                        }
-                      }}
-                    />
-                  ) : (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => setAddingAddress(true)}
-                        className="cursor-pointer text-[14px] font-semibold text-brand-yellow underline-offset-2 hover:underline"
-                      >
-                        + Add a new address
-                      </button>
-                      <button
-                        type="button"
-                        disabled={!selectedAddress}
-                        onClick={() => {
-                          setError("");
-                          setStep("payment");
-                          window.scrollTo({ top: 0, behavior: "smooth" });
-                        }}
-                        className="block h-[52px] w-full cursor-pointer bg-brand-yellow text-[15px] font-bold uppercase tracking-wider text-black transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
-                      >
-                        Deliver here
-                      </button>
-                    </>
-                  )}
-                </>
-              )}
-            </div>
+          {guest ? (
+            <AddressForm
+              title="Guest checkout"
+              initial={savedDetails(null)}
+              verification={verification}
+              onVerification={setVerification}
+              requireVerified
+              submitLabel={payLabel}
+              busy={busy}
+              onSave={pay}
+            >
+              {paymentSection}
+            </AddressForm>
+          ) : addresses === null ? (
+            <p className="text-[15px] text-white/70">Loading your addresses…</p>
           ) : (
             <div className="space-y-6">
-              {selectedAddress && (
-                <section className="border border-white/15 p-5">
-                  <div className="flex items-start justify-between gap-4">
-                    <h2 className="text-[13px] font-bold uppercase tracking-wider text-white/60">Deliver to</h2>
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => setStep("address")}
-                      className="cursor-pointer text-[13px] font-semibold text-brand-yellow underline-offset-2 hover:underline disabled:opacity-40"
+              {addresses.length > 0 && (
+                <fieldset className="space-y-3" disabled={busy}>
+                  <legend className="mb-3 text-[13px] font-bold uppercase tracking-wider text-white/60">
+                    Deliver to
+                  </legend>
+                  {addresses.map((address) => (
+                    <label
+                      key={address.id}
+                      className={`flex cursor-pointer gap-3 border p-4 transition ${address.id === addressId && !addingAddress
+                        ? "border-brand-yellow bg-brand-yellow/5"
+                        : "border-white/20 hover:border-white/50"
+                        }`}
                     >
-                      Change
-                    </button>
-                  </div>
-                  <p className="mt-3 text-[16px] font-semibold">{selectedAddress.fullName}</p>
-                  <p className="mt-1 text-[15px] leading-[1.45] text-white/80">
-                    {addressText(selectedAddress)}
-                    <br />
-                    {selectedAddress.mobile}
-                  </p>
-                </section>
+                      <input
+                        type="radio"
+                        name="address"
+                        checked={address.id === addressId && !addingAddress}
+                        onChange={() => {
+                          setAddressId(address.id);
+                          setAddingAddress(false);
+                        }}
+                        className="mt-1 accent-[#FFD400]"
+                      />
+                      <span className="min-w-0">
+                        <span className="block text-[16px] font-semibold">
+                          {address.fullName}
+                          <span className="ml-2 text-[12px] font-semibold uppercase tracking-wider text-white/50">
+                            {address.addressType}
+                          </span>
+                        </span>
+                        <span className="mt-1 block text-[14px] leading-[1.45] text-white/75">
+                          {addressText(address)}
+                        </span>
+                        <span className="mt-1 block text-[14px] text-white/75">{address.mobile}</span>
+                      </span>
+                    </label>
+                  ))}
+                </fieldset>
               )}
 
-              <fieldset className="space-y-3" disabled={busy}>
-                <legend className="mb-3 text-[13px] font-bold uppercase tracking-wider text-white/60">
-                  Payment method
-                </legend>
-                {PAYMENT_METHODS.map((option) => (
-                  <label
-                    key={option.id}
-                    className={`flex cursor-pointer gap-3 border p-4 transition ${method === option.id
-                      ? "border-brand-yellow bg-brand-yellow/5"
-                      : "border-white/20 hover:border-white/50"
-                      }`}
-                  >
-                    <input
-                      type="radio"
-                      name="payment"
-                      checked={method === option.id}
-                      onChange={() => setMethod(option.id)}
-                      className="mt-1 accent-[#FFD400]"
-                    />
-                    <span>
-                      <span className="block text-[16px] font-semibold">{option.title}</span>
-                      <span className="mt-1 block text-[14px] leading-[1.45] text-white/70">{option.note}</span>
-                    </span>
-                  </label>
-                ))}
-              </fieldset>
+              {addingAddress ? (
+                <AddressForm
+                  initial={savedDetails(customer)}
+                  submitLabel="Save address"
+                  onCancel={addresses.length ? () => setAddingAddress(false) : null}
+                  onSave={async (values) => {
+                    try {
+                      const saved = await createAddress(token, values);
+                      setAddresses((list) => [...(list || []), saved]);
+                      setAddressId(saved.id);
+                      setAddingAddress(false);
+                    } catch (err) {
+                      if (!handleAuthError(err)) throw err;
+                    }
+                  }}
+                />
+              ) : (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => setAddingAddress(true)}
+                  className="cursor-pointer text-[14px] font-semibold text-brand-yellow underline-offset-2 hover:underline disabled:opacity-40"
+                >
+                  + Add a new address
+                </button>
+              )}
+
+              {paymentSection}
 
               <button
                 type="button"
-                onClick={pay}
-                disabled={busy || !selectedAddress}
-                className="h-[56px] w-full cursor-pointer bg-brand-yellow text-[16px] font-bold uppercase tracking-wider text-black transition hover:bg-white disabled:cursor-wait disabled:opacity-60"
+                onClick={() => pay(selectedAddress)}
+                disabled={busy || addingAddress || !selectedAddress}
+                className="h-[56px] w-full cursor-pointer bg-brand-yellow text-[16px] font-bold uppercase tracking-wider text-black transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
               >
-                {busy
-                  ? "Processing…"
-                  : method === "COD"
-                    ? `Pay ${formatPrice(totals.payNow)} advance`
-                    : `Pay ${formatPrice(totals.payNow)}`}
+                {addingAddress ? "Save your address to pay" : payLabel}
               </button>
-              <p className="text-[13px] leading-[1.5] text-white/60">
-                Payments are processed securely by Razorpay. The amount shown in the Razorpay window is
-                the amount you&apos;ll be charged.
-              </p>
             </div>
           )}
         </div>
@@ -546,16 +483,22 @@ const [unverified, setUnverified] = useState(false);
                     <p className="shrink-0 text-[14px] font-semibold">{formatPrice(line.price * line.qty)}</p>
                   </div>
                   <p className="text-[12px] text-white/60">{line.size} · {formatPrice(line.price)} each</p>
-                  {!onPayment && !busy ? (
-                    <div className="mt-2 flex items-center gap-3">
-                      <QuantityStepper value={line.qty} onChange={(qty) => updateQty(line.key, qty)} className="h-[30px]" />
+                  {!busy ? (
+                    <div className="mt-2 flex items-center justify-between gap-3 cursor-pointer">
+                      <QuantityStepper
+                        value={line.qty}
+                        onChange={(qty) => updateQty(line.key, qty)}
+                        className="h-8"
+                      />
                       {!buyingNow && (
                         <button
                           type="button"
                           onClick={() => shop.removeFromCart(line.key)}
-                          className="text-[12px] text-white/50 hover:text-white hover:underline"
+                          aria-label="Remove from cart"
+                          title="Remove from cart"
+                          className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-md text-white/40 transition-colors hover:bg-red-500/10 hover:text-red-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400/60 active:bg-red-500/20"
                         >
-                          Remove
+                          <TrashIcon className="h-4 w-4 cursor-pointer" />
                         </button>
                       )}
                     </div>
@@ -626,39 +569,9 @@ function Row({ label, value, strong = false }) {
   );
 }
 
-function SignInPrompt({ next, whatsappHref }) {
-  const query = `?next=${encodeURIComponent(next)}`;
-  return (
-    <section className="border border-brand-yellow/60 p-5">
-      <h2 className="text-[13px] font-bold uppercase tracking-wider text-brand-yellow">Have an account?</h2>
-      <p className="mt-3 text-[15px] leading-[1.5] text-white/80">
-        Sign in or create an account to track your order, or continue as a guest below. Your cart stays as it is.
-      </p>
-      {/* One page for both: new numbers get an account, existing ones are signed in */}
-      <Link
-        href={`/login${query}`}
-        className="mt-5 flex h-[52px] items-center justify-center bg-brand-yellow text-[15px] font-bold uppercase tracking-wider text-black transition hover:bg-white"
-      >
-        Login or sign up with OTP
-      </Link>
-      <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-white/70">
-        <WhatsAppIcon className="h-5 w-5 shrink-0 text-[#25D366]" />
-        Prefer to chat?
-        <a
-          href={whatsappHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-semibold text-[#25D366] underline-offset-2 hover:underline"
-        >
-          Send this order on WhatsApp
-        </a>
-      </p>
-    </section>
-  );
-}
-
-// requireVerified (guests): the mobile number must be verified by OTP before continuing.
+// requireVerified (guests): the mobile number must be verified by OTP before paying.
 // verification is { phone, token } or null, kept by the parent.
+// children (guests): the payment section, shown below the address fields.
 function AddressForm({
   initial,
   onSave,
@@ -667,6 +580,9 @@ function AddressForm({
   requireVerified = false,
   verification,
   onVerification,
+  submitLabel,
+  busy = false,
+  children,
 }) {
   const [values, setValues] = useState(initial);
   const [errors, setErrors] = useState({});
@@ -685,7 +601,7 @@ function AddressForm({
 
   const submit = async (event) => {
     event.preventDefault();
-    if (requireVerified && !verified) return;
+    if (saving || busy || (requireVerified && !verified)) return;
     const found = validateAddress(values);
     setErrors(found);
     if (Object.keys(found).length) {
@@ -698,7 +614,6 @@ function AddressForm({
       await onSave({
         fullName: values.fullName.trim(),
         mobile: tenDigits(values.mobile),
-        email: values.email.trim() || undefined,
         addressLine1: values.addressLine1.trim(),
         landmark: values.landmark.trim() || undefined,
         city: values.city.trim(),
@@ -709,6 +624,7 @@ function AddressForm({
       });
     } catch (err) {
       setFormError(err.message);
+    } finally {
       setSaving(false);
     }
   };
@@ -727,9 +643,6 @@ function AddressForm({
           <PhoneVerify mobile={values.mobile} verified={verified} onVerified={onVerification} />
         </div>
       )}
-      <Field id="email" label="Email (optional)" error={errors.email} className={requireVerified ? "sm:col-span-2" : ""}>
-        <input id="checkout-email" type="email" autoComplete="email" value={values.email} onChange={update("email")} />
-      </Field>
       <Field id="addressLine1" label="House no., building, street" error={errors.addressLine1} className="sm:col-span-2">
         <input id="checkout-addressLine1" autoComplete="street-address" value={values.addressLine1} onChange={update("addressLine1")} />
       </Field>
@@ -762,13 +675,19 @@ function AddressForm({
         <p role="alert" className="text-[14px] text-red-300 sm:col-span-2">{formError}</p>
       )}
 
+      {children && <div className="mt-2 border-t border-white/15 pt-5 sm:col-span-2">{children}</div>}
+
       <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row">
         <button
           type="submit"
-          disabled={saving || (requireVerified && !verified)}
-          className="h-[52px] cursor-pointer bg-brand-yellow sm:flex-1 text-[15px] font-bold uppercase tracking-wider text-black transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+          disabled={saving || busy || (requireVerified && !verified)}
+          className="h-[52px] cursor-pointer bg-brand-yellow text-[15px] font-bold uppercase tracking-wider text-black transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-60 sm:flex-1"
         >
-          {saving ? "Saving…" : requireVerified ? (verified ? "Continue to payment" : "Verify your number to continue") : "Save and continue"}
+          {requireVerified && !verified
+            ? "Verify your number to pay"
+            : saving && !busy
+              ? "Saving…"
+              : submitLabel}
         </button>
         {onCancel && (
           <button
