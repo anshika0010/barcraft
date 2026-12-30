@@ -5,7 +5,7 @@ import AuthForm from "@/components/auth/AuthForm";
 
 // Account pages aren't useful search results
 export const metadata = {
-  title: "Sign in",
+  title: "Login or sign up",
   robots: { index: false, follow: true },
 };
 
@@ -16,7 +16,7 @@ export default function LoginPage() {
       <main className="min-h-screen bg-black px-4 pb-20 pt-[110px] sm:px-6 lg:px-[28px] lg:pt-[140px]">
         {/* AuthForm reads ?next= from the URL */}
         <Suspense fallback={null}>
-          <AuthForm mode="login" />
+          <AuthForm />
         </Suspense>
       </main>
       <Footer />

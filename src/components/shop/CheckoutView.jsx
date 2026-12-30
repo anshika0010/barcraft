@@ -20,12 +20,15 @@ import {
   verifyPayment,
 } from "@/lib/store";
 import { payWithRazorpay } from "@/lib/razorpay";
+import PhoneVerify from "@/components/shop/PhoneVerify";
+import { tenDigits } from "@/components/auth/useOtp";
 import PaymentSuccess from "@/components/shop/PaymentSuccess";
 import PaymentVerifying from "@/components/shop/PaymentVerify";
 
-// Checkout on the store backend. The customer must be signed in (orders
-// belong to an account). Two steps:
-//   1. Delivery address: pick a saved address or add a new one (/api/address)
+// Checkout on the store backend, signed in or as a guest. Two steps:
+//   1. Delivery address: pick a saved address or add a new one (/api/address).
+//      Guests type an address and verify their mobile number by OTP; the token
+//      from that goes with the order. Changing the number means verifying again.
 //   2. Payment: pay online, or cash on delivery with a small advance paid online.
 //      The cart is copied to the backend, the backend creates the order and a
 //      Razorpay order, Razorpay takes the payment, and the backend verifies it.
@@ -75,8 +78,6 @@ const savedDetails = (customer) => {
     pincode: old.pincode || "",
   };
 };
-
-const tenDigits = (value) => value.replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
 
 // Same checks as the backend (controllers/addressController.js)
 function validateAddress(values) {
@@ -132,6 +133,9 @@ export default function CheckoutView() {
   const [addresses, setAddresses] = useState(null); // null while loading
   const [addressId, setAddressId] = useState(null);
   const [addingAddress, setAddingAddress] = useState(false);
+  // Guest checkout: the typed address, and { phone, token } once the number is verified
+  const [guestAddress, setGuestAddress] = useState(null);
+  const [verification, setVerification] = useState(null);
   const [method, setMethod] = useState("Razorpay");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -140,9 +144,15 @@ export default function CheckoutView() {
 const [unverified, setUnverified] = useState(false);
 
   const totals = orderTotals(subtotal, method);
-  const selectedAddress = addresses?.find((address) => address.id === addressId) || null;
+  const guest = !customer;
+  const guestVerified = Boolean(verification && guestAddress && verification.phone === guestAddress.mobile);
+  // Where this order goes; null until it can be placed
+  const selectedAddress = guest
+    ? (guestVerified ? guestAddress : null)
+    : addresses?.find((address) => address.id === addressId) || null;
+  const onPayment = step === "payment" && Boolean(selectedAddress);
 
-  // Signed out (or session expired): show the sign-in prompt
+  // Signed out (or session expired): back to the address step, as a guest
   const handleAuthError = (err) => {
     if (err?.status === 401) {
       auth.logout();
@@ -193,6 +203,9 @@ const [unverified, setUnverified] = useState(false);
     try {
       // Current ids, stock and prices from the backend
       const resolved = await resolveLines(lines);
+      const deliverTo = guest
+        ? { guestAddress, phoneVerificationToken: verification.token }
+        : { addressId: selectedAddress.id };
 
       let order;
       if (buyingNow) {
@@ -201,12 +214,12 @@ const [unverified, setUnverified] = useState(false);
           productId: line.productId,
           variantId: line.variantId,
           quantity: line.qty,
-          addressId: selectedAddress.id,
+          ...deliverTo,
           paymentMethod: method,
         });
       } else {
         await syncServerCart(token, resolved);
-        order = await startCartPayment(token, { addressId: selectedAddress.id, paymentMethod: method });
+        order = await startCartPayment(token, { ...deliverTo, paymentMethod: method });
       }
 
       // Never charge more than what's shown (a coupon or offer can only make it lower)
@@ -232,6 +245,7 @@ const [unverified, setUnverified] = useState(false);
       setSuccessOrder(placedOrder);
       if (buyingNow) clearBuyNow();
       else shop.clearCart();
+      if (guest) return; // no account, so no order page to go to
       setTimeout(() => {
         router.replace(
           placedOrder?.id
@@ -242,6 +256,11 @@ const [unverified, setUnverified] = useState(false);
     } catch (err) {
       setBusy(false);
       if (handleAuthError(err)) return;
+      // The verification expired (30 minutes): verify the number again
+      if (err.code === "PHONE_NOT_VERIFIED") {
+        setVerification(null);
+        setStep("address");
+      }
       if (err.dismissed && !err.failed) {
         setError("Payment cancelled. You haven't been charged. You can try again.");
       } else {
@@ -254,7 +273,7 @@ const [unverified, setUnverified] = useState(false);
   if (!hydrated || !auth.ready) return null;
 
   if (successOrder) {
-    return <PaymentSuccess order={successOrder} />;
+    return <PaymentSuccess order={successOrder} guest={guest} />;
   }
 
   if (lines.length === 0) {
@@ -290,13 +309,11 @@ const [unverified, setUnverified] = useState(false);
         )}
       </div>
 
-      {customer && (
-        <ol className="mt-6 flex items-center gap-3 font-sf-pro text-[13px] font-semibold uppercase tracking-wider">
-          <li className={step === "address" ? "text-brand-yellow" : "text-white/60"}>1. Delivery address</li>
-          <li aria-hidden="true" className="text-white/30">—</li>
-          <li className={step === "payment" ? "text-brand-yellow" : "text-white/60"}>2. Payment</li>
-        </ol>
-      )}
+      <ol className="mt-6 flex items-center gap-3 font-sf-pro text-[13px] font-semibold uppercase tracking-wider">
+        <li className={onPayment ? "text-white/60" : "text-brand-yellow"}>1. Delivery address</li>
+        <li aria-hidden="true" className="text-white/30">—</li>
+        <li className={onPayment ? "text-brand-yellow" : "text-white/60"}>2. Payment</li>
+      </ol>
 
       {/* Make it clear what's in this order when it isn't the whole cart */}
       {buyingNow && (
@@ -334,9 +351,24 @@ const [unverified, setUnverified] = useState(false);
             </p>
           )}
 
-          {!customer ? (
-            <SignInPrompt next={checkoutPath} whatsappHref={whatsappHref} />
-          ) : step === "address" ? (
+          {guest && !onPayment ? (
+            <div className="space-y-5">
+              <SignInPrompt next={checkoutPath} whatsappHref={whatsappHref} />
+              <AddressForm
+                title="Guest checkout"
+                initial={guestAddress ? { ...EMPTY_ADDRESS, ...guestAddress } : savedDetails(null)}
+                verification={verification}
+                onVerification={setVerification}
+                requireVerified
+                onSave={async (values) => {
+                  setGuestAddress(values);
+                  setError("");
+                  setStep("payment");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+              />
+            </div>
+          ) : !onPayment ? (
             <div className="space-y-5">
               {addresses === null ? (
                 <p className="text-[15px] text-white/70">Loading your addresses…</p>
@@ -514,7 +546,7 @@ const [unverified, setUnverified] = useState(false);
                     <p className="shrink-0 text-[14px] font-semibold">{formatPrice(line.price * line.qty)}</p>
                   </div>
                   <p className="text-[12px] text-white/60">{line.size} · {formatPrice(line.price)} each</p>
-                  {step === "address" && !busy ? (
+                  {!onPayment && !busy ? (
                     <div className="mt-2 flex items-center gap-3">
                       <QuantityStepper value={line.qty} onChange={(qty) => updateQty(line.key, qty)} className="h-[30px]" />
                       {!buyingNow && (
@@ -598,24 +630,17 @@ function SignInPrompt({ next, whatsappHref }) {
   const query = `?next=${encodeURIComponent(next)}`;
   return (
     <section className="border border-brand-yellow/60 p-5">
-      <h2 className="text-[13px] font-bold uppercase tracking-wider text-brand-yellow">Sign in to order</h2>
+      <h2 className="text-[13px] font-bold uppercase tracking-wider text-brand-yellow">Have an account?</h2>
       <p className="mt-3 text-[15px] leading-[1.5] text-white/80">
-        Sign in or create an account to pay and track your order. Your cart stays as it is.
+        Sign in or create an account to track your order, or continue as a guest below. Your cart stays as it is.
       </p>
-      <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-        <Link
-          href={`/login${query}`}
-          className="flex h-[52px] items-center sm:flex-1 justify-center bg-brand-yellow text-[15px] font-bold uppercase tracking-wider text-black transition hover:bg-white"
-        >
-          Sign in
-        </Link>
-        <Link
-          href={`/register${query}`}
-          className="flex h-[52px] items-center sm:flex-1 justify-center border border-white/60 text-[15px] font-bold uppercase tracking-wider transition hover:border-brand-yellow hover:text-brand-yellow"
-        >
-          Create account
-        </Link>
-      </div>
+      {/* One page for both: new numbers get an account, existing ones are signed in */}
+      <Link
+        href={`/login${query}`}
+        className="mt-5 flex h-[52px] items-center justify-center bg-brand-yellow text-[15px] font-bold uppercase tracking-wider text-black transition hover:bg-white"
+      >
+        Login or sign up with OTP
+      </Link>
       <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-white/70">
         <WhatsAppIcon className="h-5 w-5 shrink-0 text-[#25D366]" />
         Prefer to chat?
@@ -632,19 +657,35 @@ function SignInPrompt({ next, whatsappHref }) {
   );
 }
 
-function AddressForm({ initial, onSave, onCancel }) {
+// requireVerified (guests): the mobile number must be verified by OTP before continuing.
+// verification is { phone, token } or null, kept by the parent.
+function AddressForm({
+  initial,
+  onSave,
+  onCancel,
+  title = "New address",
+  requireVerified = false,
+  verification,
+  onVerification,
+}) {
   const [values, setValues] = useState(initial);
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
+  const verified = Boolean(verification && verification.phone === tenDigits(values.mobile));
 
   const update = (field) => (event) => {
     setValues((current) => ({ ...current, [field]: event.target.value }));
+    // A different number has to be verified again
+    if (field === "mobile" && verification && tenDigits(event.target.value) !== verification.phone) {
+      onVerification(null);
+    }
     if (errors[field]) setErrors((current) => ({ ...current, [field]: undefined }));
   };
 
   const submit = async (event) => {
     event.preventDefault();
+    if (requireVerified && !verified) return;
     const found = validateAddress(values);
     setErrors(found);
     if (Object.keys(found).length) {
@@ -674,14 +715,19 @@ function AddressForm({ initial, onSave, onCancel }) {
 
   return (
     <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-5 border border-white/15 p-5 sm:grid-cols-2">
-      <h2 className="text-[13px] font-bold uppercase tracking-wider text-white/60 sm:col-span-2">New address</h2>
+      <h2 className="text-[13px] font-bold uppercase tracking-wider text-white/60 sm:col-span-2">{title}</h2>
       <Field id="fullName" label="Full name" error={errors.fullName} className="sm:col-span-2">
         <input id="checkout-fullName" autoComplete="name" value={values.fullName} onChange={update("fullName")} />
       </Field>
       <Field id="mobile" label="Mobile number" error={errors.mobile}>
         <input id="checkout-mobile" type="tel" inputMode="numeric" autoComplete="tel" placeholder="10-digit number" value={values.mobile} onChange={update("mobile")} />
       </Field>
-      <Field id="email" label="Email (optional)" error={errors.email}>
+      {requireVerified && (
+        <div className="self-end">
+          <PhoneVerify mobile={values.mobile} verified={verified} onVerified={onVerification} />
+        </div>
+      )}
+      <Field id="email" label="Email (optional)" error={errors.email} className={requireVerified ? "sm:col-span-2" : ""}>
         <input id="checkout-email" type="email" autoComplete="email" value={values.email} onChange={update("email")} />
       </Field>
       <Field id="addressLine1" label="House no., building, street" error={errors.addressLine1} className="sm:col-span-2">
@@ -719,10 +765,10 @@ function AddressForm({ initial, onSave, onCancel }) {
       <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row">
         <button
           type="submit"
-          disabled={saving}
-          className="h-[52px] cursor-pointer bg-brand-yellow sm:flex-1 text-[15px] font-bold uppercase tracking-wider text-black transition hover:bg-white disabled:cursor-wait disabled:opacity-60"
+          disabled={saving || (requireVerified && !verified)}
+          className="h-[52px] cursor-pointer bg-brand-yellow sm:flex-1 text-[15px] font-bold uppercase tracking-wider text-black transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {saving ? "Saving…" : "Save and continue"}
+          {saving ? "Saving…" : requireVerified ? (verified ? "Continue to payment" : "Verify your number to continue") : "Save and continue"}
         </button>
         {onCancel && (
           <button

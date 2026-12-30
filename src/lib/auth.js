@@ -1,5 +1,5 @@
 // Customer accounts on the store backend (/api/auth), through the /backend proxy
-import { fetchProfile, loginUser, logoutUser, registerUser } from "@/lib/store";
+import { fetchProfile, logoutUser, verifyAccountOtp } from "@/lib/store";
 
 // The backend calls the customer "user"; the site calls them "customer"
 const toCustomer = (user = {}) => ({
@@ -10,13 +10,9 @@ const toCustomer = (user = {}) => ({
   createdAt: user.createdAt,
 });
 
-export async function registerCustomer(details) {
-  const { token, user } = await registerUser(details);
-  return { token, customer: toCustomer(user) };
-}
-
-export async function loginCustomer(credentials) {
-  const { token, user } = await loginUser(credentials);
+// Phone OTP sign in (purpose "login") or sign up ("signup", with name and optional email)
+export async function verifyCustomerOtp(details) {
+  const { token, user } = await verifyAccountOtp(details);
   return { token, customer: toCustomer(user) };
 }
 

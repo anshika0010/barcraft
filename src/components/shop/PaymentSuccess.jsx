@@ -18,7 +18,8 @@ const FIREWORKS = [
   { top: "76%", left: "90%", color: "#b794ff", delay: "0.6s" },
 ];
 
-export default function PaymentSuccess({ order }) {
+// guest: no account, so there is no order page to link to
+export default function PaymentSuccess({ order, guest = false }) {
   const orderNumber = order?.orderNumber || order?.id || "Confirmed";
   const orderId = order?.id;
 
@@ -131,7 +132,7 @@ export default function PaymentSuccess({ order }) {
             </dl>
 
             <div className="mt-8 flex flex-col gap-3">
-              {orderId && (
+              {orderId && !guest && (
                 <Link
                   href={`/account/orders/${orderId}`}
                   className="flex h-[52px] items-center justify-center rounded-full bg-brand-yellow text-[14px] font-bold uppercase tracking-wider text-black transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"

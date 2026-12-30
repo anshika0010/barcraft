@@ -1,7 +1,11 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
-import { fetchCurrentCustomer, loginCustomer, logoutCustomer, registerCustomer } from "@/lib/auth";
+import {
+  fetchCurrentCustomer,
+  logoutCustomer,
+  verifyCustomerOtp,
+} from "@/lib/auth";
 
 // The signed-in customer: { token, customer } kept in localStorage so it
 // survives reloads, and shared across tabs. Read with useSyncExternalStore so
@@ -79,14 +83,9 @@ export default function AuthProvider({ children }) {
     };
   }, [token]);
 
-  const login = useCallback(async (credentials) => {
-    const { token: newToken, customer } = await loginCustomer(credentials);
-    sessionStore.set({ token: newToken, customer });
-    return customer;
-  }, []);
-
-  const register = useCallback(async (details) => {
-    const { token: newToken, customer } = await registerCustomer(details);
+  // Phone OTP: signs in, or creates the account first when purpose is "signup"
+  const verifyOtp = useCallback(async (details) => {
+    const { token: newToken, customer } = await verifyCustomerOtp(details);
     sessionStore.set({ token: newToken, customer });
     return customer;
   }, []);
@@ -98,8 +97,8 @@ export default function AuthProvider({ children }) {
   }, []);
 
   const value = useMemo(
-    () => ({ ready, customer: session?.customer || null, token: token || null, login, register, logout }),
-    [ready, session, token, login, register, logout]
+    () => ({ ready, customer: session?.customer || null, token: token || null, verifyOtp, logout }),
+    [ready, session, token, verifyOtp, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

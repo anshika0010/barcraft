@@ -5,9 +5,10 @@ import { STORE_PROXY } from "@/lib/api";
 import { toMixerSlug } from "@/lib/products";
 
 export class StoreError extends Error {
-  constructor(message, status = 0) {
+  constructor(message, status = 0, code) {
     super(message);
     this.status = status;
+    this.code = code; // set by the backend for errors the page handles, e.g. "PHONE_NOT_VERIFIED"
   }
 }
 
@@ -35,23 +36,34 @@ export async function storeRequest(path, { method = "GET", body, token } = {}) {
       response.status === 429
         ? "Too many attempts. Please wait a minute and try again."
         : "Something went wrong. Please try again.";
-    throw new StoreError(data.message || fallback, response.status);
+    throw new StoreError(data.message || fallback, response.status, data.code);
   }
   return data;
 }
 
 // ---------- Accounts ----------
 
-export const registerUser = (details) =>
-  storeRequest("/auth/register", { method: "POST", body: details });
-
-export const loginUser = (credentials) =>
-  storeRequest("/auth/login", { method: "POST", body: credentials });
-
 export const fetchProfile = (token) => storeRequest("/auth/profile", { token });
 
 export const logoutUser = (token) =>
   storeRequest("/auth/logout", { method: "POST", token }).catch(() => null);
+
+// ---------- Phone OTP ----------
+// purpose: "login" | "signup" | "checkout" (guest). phone: 10 digits.
+
+export const sendOtp = ({ phone, purpose }) =>
+  storeRequest("/auth/send-otp", { method: "POST", body: { phone, purpose } });
+
+export const resendOtp = ({ phone, purpose }) =>
+  storeRequest("/auth/resend-otp", { method: "POST", body: { phone, purpose } });
+
+// login / signup: { token, user }
+export const verifyAccountOtp = ({ phone, otp, purpose, name, email }) =>
+  storeRequest("/auth/verify-otp", { method: "POST", body: { phone, otp, purpose, name, email } });
+
+// Guest checkout: { phoneVerificationToken }, sent with the order. Valid for 30 minutes.
+export const verifyCheckoutOtp = ({ phone, otp }) =>
+  storeRequest("/auth/verify-otp", { method: "POST", body: { phone, otp, purpose: "checkout" } });
 
 // ---------- Addresses ----------
 
@@ -120,19 +132,31 @@ export async function syncServerCart(token, resolvedLines) {
 // ---------- Payments ----------
 // paymentMethod: "Razorpay" (pay the full amount online) or "COD" (pay an
 // advance online now, the rest on delivery). Both return a Razorpay order to pay.
+// Signed in: addressId. Guest (no token): guestAddress and phoneVerificationToken.
 
-export const startCartPayment = (token, { addressId, paymentMethod }) =>
+export const startCartPayment = (token, { addressId, guestAddress, phoneVerificationToken, paymentMethod }) =>
   storeRequest("/payment/create-order", {
     method: "POST",
     token,
-    body: { addressId, paymentMethod },
+    body: { addressId, guestAddress, phoneVerificationToken, paymentMethod },
   });
 
-export const startBuyNowPayment = (token, { productId, variantId, quantity, addressId, paymentMethod }) =>
+export const startBuyNowPayment = (
+  token,
+  { productId, variantId, quantity, addressId, guestAddress, phoneVerificationToken, paymentMethod }
+) =>
   storeRequest("/payment/buy-now", {
     method: "POST",
     token,
-    body: { productId, variantId, quantity, addressId, paymentMethod },
+    body: {
+      productId,
+      variantId,
+      quantity,
+      addressId,
+      guestAddress,
+      phoneVerificationToken,
+      paymentMethod,
+    },
   });
 
 // response: { razorpay_order_id, razorpay_payment_id, razorpay_signature } from Razorpay
