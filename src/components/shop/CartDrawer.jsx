@@ -8,6 +8,7 @@ import { useShop } from "@/components/shop/ShopProvider";
 import { PriceTag, QuantityStepper, BagIcon, WhatsAppIcon } from "@/components/shop/ui";
 import { formatPrice } from "@/lib/pricing";
 import { WHATSAPP_DISPLAY, orderMessage, whatsappLink } from "@/lib/whatsapp";
+import { TrashIcon } from "lucide-react";
 
 export default function CartDrawer() {
   const { cart, cartOpen, closeCart, subtotal, savings, updateQty, removeFromCart } = useShop();
@@ -103,7 +104,7 @@ export default function CartDrawer() {
                   </Link>
 
                   <div className="flex min-w-0 flex-1 flex-col font-sf-pro">
-                    <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-start justify-between gap-2 cursor-pointer">
                       <div className="min-w-0">
                         <Link
                           href={`/mixers/${line.slug}`}
@@ -118,7 +119,7 @@ export default function CartDrawer() {
                         onClick={() => removeFromCart(line.key)}
                         className="shrink-0 text-[12px] text-white/50 underline-offset-2 hover:text-white hover:underline"
                       >
-                        Remove
+                        <TrashIcon className="h-4 w-4 cursor-pointer" />
                       </button>
                     </div>
 
@@ -156,7 +157,7 @@ export default function CartDrawer() {
               >
                 Checkout · {formatPrice(subtotal)}
               </Link>
-              <a
+              {/* <a
                 href={whatsappLink(orderMessage({ cart, subtotal, shipping: 0, total: subtotal }))}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -164,7 +165,7 @@ export default function CartDrawer() {
               >
                 <WhatsAppIcon className="h-5 w-5 shrink-0" />
                 Or order on WhatsApp
-              </a>
+              </a> */}
               <button
                 type="button"
                 onClick={closeCart}

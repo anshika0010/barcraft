@@ -204,8 +204,6 @@ export default function ProductBuyBox({ slug, name, option, fallbackImage }) {
   };
 
   const buyNow = () => {
-    // Check out just this product; the cart is left as it is. If the
-    // browser blocks storage, fall back to adding it to the cart.
     if (saveBuyNow({ ...item, key: `buy-now:${slug}:${option.size}`, qty })) {
       router.push("/checkout?buy=now");
     } else {
