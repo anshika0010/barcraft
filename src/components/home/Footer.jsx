@@ -133,7 +133,11 @@ export default function Footer() {
             sm:text-[12px]
           "
         >
-          © 2026 BarCraft. All rights reserved.
+          © 2026 Nutri Next. All rights reserved.
+          <span className="block sm:inline">
+            <span className="hidden sm:inline"> · </span>
+            BarCraft Mixers is a brand of NUTRI NEXT.
+          </span>
         </p>
 
         <button
